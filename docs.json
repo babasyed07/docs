@@ -33,6 +33,10 @@
     {
       "source": "/plugins/kong-plugin",
       "destination": "/plugins/kong-plugin/overview"
+    },
+    {
+      "source": "/enrich-identity-tokens-with-policy-based-claims",
+      "destination": "/enrich-tokens-with-policy-based-claims"
     }
   ],
   "navigation": {
