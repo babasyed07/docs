@@ -21,13 +21,94 @@ You can narrow what gets imported with **import filters**, so you bring in only 
 
 ## Prerequisites
 
-| Requirement | Description |
-|:------------|:------------|
-| **Reva access** | Permission to create and manage integrations in Reva. |
-| **Entra app registration** | An app registration in the tenant you want to import from, with a **client secret**. |
-| **Graph permissions** | **Application** permissions that allow reading users and groups, granted with **administrator consent**. |
+- **Reva access** — permission to create and manage integrations in Reva.
 
-You'll need the app registration's **Directory (tenant) ID**, **Application (client) ID**, and **client secret** value.
+### 1. Create an App Registration in Microsoft Entra ID
+
+Reva connects to your tenant through an app registration. You create it once and then enter its details in Reva.
+
+**Who can do this:** anyone with the **Application Developer** or **Cloud Application Administrator** role, or higher.
+
+<Steps>
+  <Step title="Open the admin center">
+    Sign in to the Microsoft Entra admin center at **https://entra.microsoft.com**.
+  </Step>
+  <Step title="Start a new registration">
+    In the left menu, go to **Identity → Applications → App registrations**, then click **+ New registration**.
+  </Step>
+  <Step title="Fill in the form">
+    | Field | Value |
+    |:------|:------|
+    | **Name** | A name you'll recognise, for example `Reva Identity Connector`. |
+    | **Supported account types** | **Accounts in this organizational directory only** (Single tenant). |
+    | **Redirect URI** | Leave it empty. |
+
+    Click **Register**. The app's **Overview** page opens.
+  </Step>
+  <Step title="Copy the tenant and client IDs">
+    On the **Overview** page, copy these two values and keep them for later:
+
+    - **Application (client) ID** — this is the **App Registration Client ID** in Reva.
+    - **Directory (tenant) ID** — this is the **Entra Tenant ID** in Reva.
+  </Step>
+  <Step title="Create a client secret">
+    In the app's left menu, open **Certificates & secrets**. On the **Client secrets** tab, click **+ New client secret**.
+
+    Enter a **Description** (for example `Reva`) and choose an **Expires** period, then click **Add**.
+
+    Copy the secret's **Value** straight away. This is the **Client Secret** in Reva.
+
+    <Warning>
+      Copy the **Value**, not the Secret ID. The value is shown only once. If you leave the page without copying it, delete the secret and create a new one.
+    </Warning>
+
+    <Note>
+      Note the expiry date. When the secret expires, imports stop working. Before then, create a new secret and update it in your Reva integration.
+    </Note>
+  </Step>
+</Steps>
+
+You now have the three values Reva needs: **Tenant ID**, **Client ID**, and **Client Secret**.
+
+### 2. Give the App Permission to Read Users and Groups
+
+The app needs read-only permission to see your users and groups through Microsoft Graph. Reva never changes anything in your directory.
+
+**Who can grant the consent:** a **Global Administrator** or **Privileged Role Administrator**.
+
+<Steps>
+  <Step title="Open API permissions">
+    Open the app registration you just created (**Identity → Applications → App registrations →** your app), then click **API permissions** in the left menu.
+  </Step>
+  <Step title="Add the Microsoft Graph application permissions">
+    Click **+ Add a permission**, choose **Microsoft Graph**, then choose **Application permissions** — not Delegated permissions.
+
+    Use the search box to find and tick each of these permissions:
+
+    | Permission | Required? | What it lets Reva read |
+    |:-----------|:-----------|:------------------------|
+    | `User.Read.All` | Required | Your users |
+    | `Group.Read.All` | Required | Your groups |
+    | `GroupMember.Read.All` | Required | Who is in each group |
+    | `AuditLog.Read.All` | Optional | Each user's last sign-in time. Also needs a Microsoft Entra ID P1 or P2 licence. Without it, everything else still imports. |
+    | `Member.Read.Hidden` | Only if needed | Members of groups whose membership is hidden. Add it if your tenant has such groups. |
+
+    Instead of the three required permissions, you can grant `Directory.Read.All` alone. It covers all three.
+
+    Click **Add permissions**.
+  </Step>
+  <Step title="Grant admin consent">
+    Back on the **API permissions** page, click **Grant admin consent for &lt;your organization&gt;**, then **Yes**.
+
+    Check the **Status** column: every permission you added should show a green tick and **Granted for &lt;your organization&gt;**.
+
+    <Warning>
+      If the status still says **Not granted**, the import will fail with a permission error. Ask a Global Administrator to complete this step.
+    </Warning>
+  </Step>
+</Steps>
+
+You'll need the app registration's **Directory (tenant) ID**, **Application (client) ID**, and **client secret** value when you create the integration below.
 
 <Note>
   Because the connector uses **client credentials**, every Microsoft Graph permission it relies on is an **application** permission and requires **admin consent** — the same consent model as the [Microsoft Agentic AI Workloads](/azure-agent-integration) connector.
@@ -36,50 +117,103 @@ You'll need the app registration's **Directory (tenant) ID**, **Application (cli
 ## Create the Integration
 
 <Steps>
-  <Step title="Start a new Identity Store integration">
+  <Step title="Start a new integration">
     Go to **Integrations**, click **+ Integration**, and choose **Identity Store**.
-  </Step>
-  <Step title="Select Microsoft Identity Store">
-    On **Select Type**, choose **Microsoft Identity Store** — *Microsoft Entra ID (Azure AD) user/group identity integration* — then continue.
 
-    <Frame caption="Choose Microsoft Identity Store on the Select Type step.">
-      <img src="images/entra-identity-select-type.png" alt="Create Identity Store Integration, Select Type step, showing Microsoft Identity Store and Okta tiles" />
+    <Frame caption="Choose Identity Store from the Integration menu.">
+      <img src="images/entra-identity-add-integration-menu.png" alt="Integration menu showing AI Workload, Document Asset, Identity Store, Policy Store, and Approval Channel" />
     </Frame>
   </Step>
-  <Step title="Configure the connection">
-    On **Basic Information**, fill in the connection details.
+  <Step title="Select Microsoft Identity Store and fill in the basics">
+    On **Basic Info**, select the **Microsoft Identity Store** tile — *Microsoft Entra ID (Azure AD) user/group identity integration* — among the available identity providers.
+
+    <Frame caption="Select Microsoft Identity Store on the Basic Info step.">
+      <img src="images/entra-identity-select-type.png" alt="Create Integration, Identity Store, Basic Info step, showing AWS, Microsoft, GitLab, Google Workspace, and Okta identity provider tiles" />
+    </Frame>
+
+    Fill in the rest of **Basic Information**, then click **Next**.
 
     | Field | Required | Description |
     |:------|:---------|:------------|
-    | **Name** | Yes | A unique name for this integration. |
-    | **Description** | Yes | A short description of the connection. |
+    | **Integration Name** | Yes | A unique name for this integration. |
+    | **Owner(s)** | Yes | Who owns this integration in Reva. |
+    | **Description** | No | A short description of the connection. |
+    | **Tags** | No | Optional labels for this integration. |
+
+    <Frame caption="Basic Info filled in for a Microsoft Identity Store integration.">
+      <img src="images/entra-identity-basic-info-filled.png" alt="Basic Info step filled in with an Integration Name, Owner, and Description" />
+    </Frame>
+  </Step>
+  <Step title="Configure the connection">
+    On **Configuration**, enter the connection details, then click **Next**.
+
+    | Field | Required | Description |
+    |:------|:---------|:------------|
     | **Entra Tenant ID** | Yes | The Directory (tenant) ID of the tenant to import from. |
     | **App Registration Client ID** | Yes | The Application (client) ID of the app registration. |
     | **Client Secret** | Yes | The client secret value for that app registration. |
     | **Import Filters** | No | Limit which users and groups are imported — see [Import Filters](#import-filters). Leave empty to import everything. |
 
     <Frame caption="Configure the connection to your Entra tenant.">
-      <img src="images/entra-identity-connection-form.png" alt="Basic Information form with Name, Description, Entra Tenant ID, App Registration Client ID, Client Secret, and Import Filters" />
+      <img src="images/entra-identity-connection-form.png" alt="Configuration step with Entra Tenant ID, App Registration Client ID, Client Secret, and Import Filters fields" />
     </Frame>
 
     <Warning>
       The client secret is a credential. Rotate it in Entra on your normal schedule, and update the integration when you do.
     </Warning>
   </Step>
-  <Step title="Save, then activate">
-    Save the connection. Reva confirms it was saved and prompts you to activate.
+  <Step title="Review the instructions, then activate">
+    On **Instructions**, Reva repeats the app-registration and permission steps from [Prerequisites](#prerequisites) as a quick reference. Click **Activate**.
 
-    <Frame caption="Reva confirms the connection was saved.">
-      <img src="images/entra-identity-activate.png" alt="Confirmation that the connection was saved successfully, with a prompt to click Activate" />
+    <Frame caption="The Instructions step, with the app-registration and permission steps as a reference.">
+      <img src="images/entra-identity-instructions.png" alt="Instructions step listing the app registration and Graph permission steps, with an Activate button" />
     </Frame>
+  </Step>
+  <Step title="Start the data import">
+    Reva confirms the integration is activated and offers to **Update Schema**, **Start Data Import**, or **Skip for now**. Click **Start Data Import**.
 
-    Click **Activate** to enable the integration and start the import.
+    <Frame caption="The integration is activated.">
+      <img src="images/entra-identity-activated.png" alt="Confirmation that the integration is activated, with Update Schema, Start Data Import, and Skip for now options" />
+    </Frame>
   </Step>
   <Step title="Confirm it's connected">
-    The integration appears on the **Integrations** page with an **Identity Store** badge.
+    The integration appears on the **Integrations** page with an **Identity Store** badge, and the import begins.
 
-    <Frame caption="The connected Entra integration, tagged Identity Store.">
-      <img src="images/entra-identity-created.png" alt="Integrations page showing the new Microsoft Entra integration alongside Okta, both tagged Identity Store" />
+    <Frame caption="The new integration on the Integrations page.">
+      <img src="images/entra-identity-created.png" alt="Integrations page showing the newly created integration tagged Identity Store, with an import-in-progress indicator" />
+    </Frame>
+  </Step>
+</Steps>
+
+## Check the Import
+
+<Steps>
+  <Step title="Open the integration">
+    From the **Integrations** page, click the integration. The **Setup** tab shows its Basic Info and Configuration, with links to **Test Connection**, **View Schema**, and **View Instructions**.
+
+    <Frame caption="The integration's Setup tab.">
+      <img src="images/entra-identity-setup-tab.png" alt="Integration detail page, Setup tab, showing Basic Info and Configuration with Test Connection, View Schema, and View Instructions links" />
+    </Frame>
+  </Step>
+  <Step title="Check what was imported">
+    Open the **Data Import** tab to see how many of each entity type were imported.
+
+    <Frame caption="The integration's Data Import tab.">
+      <img src="images/entra-identity-data-import-tab.png" alt="Data Import tab showing User and UserGroup entity counts, with Import History and View Logs buttons" />
+    </Frame>
+  </Step>
+  <Step title="Review the import history">
+    Click **Import History** to see each import run, its status, and how many records it received.
+
+    <Frame caption="Import History for the integration.">
+      <img src="images/entra-identity-import-history.png" alt="Import History table showing an import run with its status and net received count" />
+    </Frame>
+  </Step>
+  <Step title="Open an import's details">
+    Click an **Import ID** for its summary and pipeline health — how many records were received, saved, normalised, and made live.
+
+    <Frame caption="Details for a single import run.">
+      <img src="images/entra-identity-import-details.png" alt="Import Details showing the run summary and pipeline health counts" />
     </Frame>
   </Step>
 </Steps>
@@ -103,13 +237,19 @@ You'll need the app registration's **Directory (tenant) ID**, **Application (cli
 
 ## What Gets Imported
 
-Imported identities appear in the **Workload Inventory** on the AI home, counted by type — including **Users** and **User Groups**.
+Imported identities are counted in the **Inventory Summary** on the AI home, alongside your other entities.
 
-<Frame caption="Imported users and groups in the Workload Inventory, each with an Assign action.">
-  <img src="images/entra-identity-inventory.png" alt="Workload Inventory showing Users and User Groups tiles, with an imported group listed and an Assign action" />
+<Frame caption="Imported users and groups counted in the Inventory Summary.">
+  <img src="images/entra-identity-home-inventory-summary.png" alt="AI home Inventory Summary donut chart counting Agentic Workload, NHI, User Group, and User entities" />
 </Frame>
 
-Each imported identity starts **unassigned**. Click **Assign** to add it to a policy store — from there it's available as a principal in your policies, so you can write rules such as *which users may invoke an agent* or *which group a delegated action must belong to*.
+They also appear in **Access Explorer**'s inventory, alongside your other identity and secret entities.
+
+<Frame caption="Imported users and groups counted in Access Explorer.">
+  <img src="images/entra-identity-access-explorer-inventory.png" alt="Access Explorer Inventory showing Secrets, Users, and User Groups counts" />
+</Frame>
+
+Each imported identity starts **unassigned**. From the inventory, click **Assign** to add it to a policy store — from there it's available as a principal in your policies, so you can write rules such as *which users may invoke an agent* or *which group a delegated action must belong to*.
 
 ## Related
 
