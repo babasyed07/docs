@@ -16,7 +16,7 @@ Pick the use case that matches your goal.
   <Card title="AI Workload Security" icon="robot" href="/ai-workload-security-overview">
     Authorize every call in your agentic AI systems — user → agent, agent → agent, agent → tool, MCP server, and model — at runtime through the Reva Trust Guardian.
   </Card>
-  <Card title="Token Enrichment" icon="key" href="/enrich-identity-tokens-with-policy-based-claims">
+  <Card title="Token Enrichment" icon="key" href="/enrich-tokens-with-policy-based-claims">
     Add policy-based claims, roles, applications, and entitlements to identity tokens during sign-in, so downstream apps can decide access without a separate call.
   </Card>
   <Card title="Infrastructure / OPA (coming soon)" icon="circle-plus">
@@ -30,7 +30,7 @@ Pick the use case that matches your goal.
 |:---------|:----------------|:--------------------|:-----------|
 | **Custom Application Authorization** | Your applications and APIs | In your app (Reva SDK / AVP PEP) | [Manage Policies](/manage-policies) |
 | **AI Workload Security** | Agent chains — agents, tools, MCP servers, models | At runtime, via the Reva Trust Guardian + `reva-ai-authz` SDK | [AI Workload Security Overview](/ai-workload-security-overview) |
-| **Token Enrichment** | Identity tokens at sign-in | At the Identity Provider, via the Reva Trust Guardian | [Enrich Identity Tokens](/enrich-identity-tokens-with-policy-based-claims) |
+| **Token Enrichment** | Identity tokens at sign-in | At the Identity Provider, via the Reva Trust Guardian | [Enrich Identity Tokens](/enrich-tokens-with-policy-based-claims) |
 
 ## Shared Foundations
 
@@ -61,6 +61,6 @@ No matter which use case you choose, these concepts apply across all of Reva. Ne
 |:----------------|:------|
 | Protect a web app, service, or API you own | [Custom Application Authorization](/manage-policies) |
 | Stop an AI agent from calling tools or agents it shouldn't | [AI Workload Security](/ai-workload-security-overview) |
-| Put roles or entitlements into a user's token at login | [Token Enrichment](/enrich-identity-tokens-with-policy-based-claims) |
+| Put roles or entitlements into a user's token at login | [Token Enrichment](/enrich-tokens-with-policy-based-claims) |
 | Learn the policy language before building | [Reva, AVP & Cedar](/understanding-reva-avp-cedar) |
 | Understand how to structure policy stores | [Platform Hierarchy](/platform-hierarchy) |
