@@ -1,0 +1,12 @@
+---
+title: "When a Call Is Refused"
+description: "The statuses, bodies, and headers the guardrail returns for each outcome."
+---
+
+| Outcome | Status | Body `error` | Headers |
+|:--|:--|:--|:--|
+| Allow | 200 | — | `X-Reva-Decision: allow`, trace id, thread id on chat routes |
+| Policy deny | **403** | `reva_deny` plus the policy's reason | `X-Reva-Decision: deny`, trace id, thread id |
+| Fault — no decision reached | **503** | `reva_unavailable` plus a `fault` code | `x-should-retry: false`, `X-Reva-Decision: fault`, trace id, thread id |
+
+`x-should-retry: false` stops the OpenAI SDK from automatically replaying the 503.

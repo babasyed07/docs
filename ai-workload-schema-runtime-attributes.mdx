@@ -17,10 +17,14 @@ The **Schema** tab shows the agentic AI schema Reva publishes for your workload.
     The schema is a short wizard — Policy Structure → Attributes → **Run Time Attributes** → Hierarchy. Reva's structure is read-only; you add your attributes on the **Run Time Attributes** step.
   </Step>
   <Step title="Add an attribute">
-    Click **+ New attribute** and define its **Name**, **Type** (String, Boolean, Set, Record…), **Default Value**, the **Action(s)** it applies to (e.g. `invokeTool`), and whether it's **Required**.
+    Click **+ New attribute** and define its **Schema Name** (which linked schema this attribute belongs to, if your store has more than one), **Attribute name**, **Attribute Type** (String, Boolean, Set, Record…), **Default Value**, the **Action(s)** it applies to (e.g. `invokeTool`), and whether it's **Required**. Attribute names are never prefixed with the store's name.
 
     <Frame caption="Add a runtime attribute.">
       <img src="images/ai-workload-schema-add-attribute.png" alt="Add a runtime attribute" />
+    </Frame>
+
+    <Frame caption="Run Time Attributes: every row carries its Schema Name, including the new one you're adding.">
+      <img src="images/ai-workload-schema-name-selector.png" alt="Run Time Attributes table with a Schema Name column, showing AgenticAI, and a new attribute row scoped to AgenticAI" />
     </Frame>
   </Step>
   <Step title="Save the schema">

@@ -1,0 +1,13 @@
+---
+title: "How a Call Is Classified"
+description: "How the guardrail maps a LiteLLM route to a Reva action and resource."
+---
+
+| Call | LiteLLM route / `call_type` | Reva action | Resource |
+|:--|:--|:--|:--|
+| Model | `/chat/completions` — `acompletion`, `atext_completion` | `invokeModel` | `Model` (provider prefix stripped) |
+| MCP tool | `/mcp-rest/tools/call` — `call_mcp_tool` | `invokeTool` | `Tool` `<server>/<tool>` |
+| A2A agent | `/a2a/{agent}` — `asend_message` | `invokeAgent` | `Agent` (from `REVA_A2A_AGENT_MAP`, else the name after `a2a_agent/`) |
+| MCP tool on the streamable `/mcp` route | synthetic dispatch only | — | Refused with HTTP 503 `unsupported_route` by default: LiteLLM hands the hook no user, agent, or thread on that route. `REVA_MCP_STREAMABLE=allow` lets it through unevaluated, with a warning. |
+
+`/v1/responses` and `/v1/messages` are not gated yet.

@@ -1,0 +1,51 @@
+---
+title: "Attach and Update Agents"
+description: "Set Up: let the gateway invoke the function, attach it as an interceptor, and update your agents."
+---
+
+<Steps>
+  <Step title="Let the gateway invoke the function">
+    AWS requires the **gateway's service role** to be allowed to invoke the interceptor, and recommends allowing only that function. Find the role with `aws bedrock-agentcore-control get-gateway --gateway-identifier <gateway-id>` (its `roleArn`), then add an inline policy to it:
+
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [{
+        "Effect": "Allow",
+        "Action": "lambda:InvokeFunction",
+        "Resource": "arn:aws:lambda:<region>:<account-id>:function:reva-agentcore-interceptor"
+      }]
+    }
+    ```
+
+    For a gateway in the same account, this policy is enough. If the gateway reports that it cannot invoke the function, check this step first.
+  </Step>
+  <Step title="Attach the interceptor to the gateway">
+    The gateway needs **REQUEST + RESPONSE** with **`passRequestHeaders: true`**. Without that flag the gateway does not hand the Lambda any headers, so it never sees the user's token or the `traceparent`, and every call is denied with `missing_authorization`. RESPONSE finalizes the turn for `session.messages`.
+
+    ```json interceptors.json
+    [{
+      "interceptor": {"lambda": {"arn": "arn:aws:lambda:<region>:<account-id>:function:reva-agentcore-interceptor"}},
+      "interceptionPoints": ["REQUEST", "RESPONSE"],
+      "inputConfiguration": {"passRequestHeaders": true}
+    }]
+    ```
+
+    For a new gateway, pass this as `--interceptor-configurations` on `create-gateway`. For an existing gateway, use `update-gateway`:
+
+    ```bash
+    aws bedrock-agentcore-control update-gateway --gateway-identifier <gateway-id> \
+      --interceptor-configurations file://interceptors.json  # plus the gateway's other required parameters
+    ```
+
+    <Note>
+      A gateway holds at most one REQUEST and one RESPONSE interceptor. Attach this Lambda as **both** — REQUEST evaluates the call, RESPONSE best-effort posts the turn summary at the end of the UI chat turn. Some HTTP RESPONSE events arrive without a `gatewayRequest`: a Runtime agent can then embed `_reva` in its JSON body.
+    </Note>
+  </Step>
+  <Step title="Update your agents">
+    Every agent that calls through the gateway has to send a few things on every call — see [What Agents Must Send](/plugins/aws-interceptor/what-agents-must-send). The ones that matter most are the same `traceparent` on every call of a prompt, the user's JWT, and on every nested call the transaction token the agent received.
+  </Step>
+  <Step title="Check that it works">
+    See [Verify It](/plugins/aws-interceptor/verify-it).
+  </Step>
+</Steps>

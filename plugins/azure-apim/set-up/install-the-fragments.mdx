@@ -1,0 +1,21 @@
+---
+title: "Step 1: Install the Fragments"
+description: "Set Up: create the reva-auth-token named value and the two policy fragments, with Bicep or by hand."
+---
+
+Installing creates one named value and two policy fragments on your instance. It changes no existing policy — you still have to [turn it on](/plugins/azure-apim/set-up/turn-it-on) at the scope you want evaluated.
+
+<Tabs>
+  <Tab title="Bicep">
+    ```sh
+    az deployment group create -g <resource group> -f deploy/main.bicep \
+      -p apimName=<instance> keyVaultSecretId=https://<vault>.vault.azure.net/secrets/reva-auth-token
+    ```
+
+    Pass `revaAuthToken=<token>` instead of `keyVaultSecretId` to store the token as a secret named value directly. With Key Vault, the instance's managed identity needs the **Key Vault Secrets User** role on the secret.
+  </Tab>
+  <Tab title="Portal">
+    1. Under **APIs > Named values**, add `reva-auth-token` (secret, or Key Vault).
+    2. Under **APIs > Policy fragments**, create `reva-authorize` and `reva-summarize`, and paste each file from `policy/` in.
+  </Tab>
+</Tabs>

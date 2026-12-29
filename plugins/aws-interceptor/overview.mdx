@@ -1,0 +1,42 @@
+---
+title: "Overview"
+description: "Authorize every tool, agent, and model call passing through an Amazon Bedrock AgentCore Gateway against a Reva policy store — with no application changes."
+---
+
+**Reva Runtime Authorization for Amazon Bedrock AgentCore Gateway** is a Lambda **interceptor**. Before the gateway forwards a request to a target, it asks Reva's Trust Guardian (the RTG) whether the call is allowed. The call either goes through, or the Lambda answers on the gateway's behalf with a refusal, and the tool or agent never runs.
+
+It is the gateway-side counterpart of the Kong AI Gateway policy, the LiteLLM guardrail, and the Azure API Management policy, and speaks the same RTG contract: `POST /pdp/ai/access/ai/evaluation` with an `rtg/a2a` body, a `2xx` with `decision: true` is an allow, a `403` carrying a verdict is a deny, and `X-Reva-Token-Request: transaction` mints a transaction token for the next hop. One Reva tenant and one set of policies serve every gateway.
+
+```
+agent ──► AgentCore Gateway ──► [ this Lambda ] ──► target (MCP tool / agent)
+                                    │
+                       RTG decision │   hop history lives in the RTG
+                                    ▼
+                                   RTG
+```
+
+| Detail | Value |
+|:--|:--|
+| Packaging | An AWS Lambda function — plain Python, no dependencies to install beyond `boto3`, which the Lambda runtime already provides |
+| Attaches to | An AgentCore Gateway, as a REQUEST and RESPONSE interceptor |
+| Failure behavior | Fails closed by default: if the RTG is unavailable, or anything is misconfigured, the call is denied |
+| Hop history | Lives in the RTG, not in the Lambda |
+
+## How It Works
+
+<Steps>
+  <Step title="Classify the call">
+    For every request that reaches the gateway, the Lambda works out **what is being called** from the shape of the payload — a tool or an agent — and **who is calling**, from token enrich: the user's JWT on `Authorization`, which also names the acting agent when the token carries one, and on nested hops the minted transaction token.
+  </Step>
+  <Step title="Ask the RTG">
+    The Lambda asks the RTG for a decision, sending `traceparent` on every hop, and on the first call of a trace the thread id and `session.id` so the RTG can attach earlier turns. A nested hop sends the transaction token instead — the RTG already has the thread.
+  </Step>
+  <Step title="Allow or deny">
+    On an allow, the request goes through and the Lambda injects a minted transaction token. On a deny, the Lambda answers `403` itself — the target never runs. A wait-mode **ask** (the RTG denies with an approvable human-approval obligation) keeps the denial but surfaces the fields a caller needs to request approval and retry. See [Decisions](/plugins/aws-interceptor/decisions).
+  </Step>
+  <Step title="Summarize the turn">
+    On the RESPONSE of the UI chat turn, the Lambda best-effort posts a summary to the RTG, so later turns of the same chat see this one.
+  </Step>
+</Steps>
+
+Hop history lives entirely in the RTG. The interceptor sends `traceparent`, and on the first call the thread id and `session.id` — it never sends prior hop lists or conversation history itself.

@@ -1,0 +1,22 @@
+---
+title: "Troubleshooting"
+description: "Common failure modes for the AWS interceptor and how to diagnose them."
+---
+
+The Lambda's log group is `/aws/lambda/<function name>`. Useful lines have an `event` field: `decision`, `local_deny` (denied before asking the RTG; `code` says why), `agent_call` (the first call by an agent acting for the user), `warn`, `error`, `skip`.
+
+| Symptom | Cause | Fix |
+|:--|:--|:--|
+| Every call denied, `config_error` | A bad environment variable; the log line names it. Usual suspects: JSON that does not parse in `REVA_TARGETS`, or a leftover `REVA_TOKEN` (the token now comes from Secrets Manager) | Fix or delete the variable |
+| Every call denied, `token_unavailable` | The secret cannot be read: it does not exist under that name in the function's region, the role lacks `secretsmanager:GetSecretValue` on it (or `kms:Decrypt` on its key), or a JSON secret has no field `RTG_TOKEN`; for another account's secret, its resource policy or its key's policy does not allow the role | See [Deploy by Hand](/plugins/aws-interceptor/set-up/deploy-by-hand) and [Several AWS Accounts](/plugins/aws-interceptor/several-aws-accounts); the log line's reason names the cause |
+| `missing_authorization` | The gateway is not passing headers, or a call has neither a bearer JWT nor a transaction token | `passRequestHeaders: true`; send the user JWT (and the transaction token on nested hops) |
+| `invalid_authorization` or `principal_unresolved` | The token is not a JWT, or has no value at the claim named by `REVA_USER_CLAIM` | Send the user's JWT; set `REVA_USER_CLAIM` |
+| `rtg_unavailable` | The RTG cannot be reached from the Lambda, or is slow | Check the URL, a VPC without internet access, and `REVA_TIMEOUT_SECONDS` against the function's own timeout |
+| `rtg_unavailable` with status `401` in the log | Wrong token or auth mode (with `REVA_FAIL_OPEN=true` these calls would pass instead) | Check the secret's value (it may take 5 minutes to be picked up) and `REVA_AUTH_MODE` |
+| `rtg_rejected` (the RTG answers `400`) | The request is invalid for the store: the prompt key, or a context attribute the schema does not declare | Check `REVA_PROMPT_KEY`; `REVA_DEBUG` shows the body and names what was left out. A `400` caused by context alone is retried without it |
+| Everything is allowed although a policy should block it | The resource id matches no entity in the store, the policy reads an attribute nobody sends, or `REVA_MONITOR_MODE` is on | Check `REVA_TARGETS`; the agents' arguments/`metadata`; turn monitor mode off |
+| A nested hop still sends the user, or the agent its JWT names, instead of deriving from the transaction token | No transaction token on that hop: either the RTG did not mint one, the interceptor did not inject it, AgentCore stripped it (missing allowlists), or the agent did not forward it | On the entry allow log line, check `pass_request`'s header fields. Add the transaction-token header names to the target's `allowedRequestHeaders` and the Runtime's `requestHeaderAllowlist`. The agent must read the token on its inbound request and send that same token on every nested call |
+| The entry call is the user's although an agent made it | The user's JWT has no agent at `REVA_ACTOR_CLAIM` (the sign-in did not do a token exchange, or puts the agent elsewhere), or the agent is named only by its OAuth client and `REVA_ACTOR_CLIENT_CLAIM` is not set | Decode the JWT and check for `act.sub`; set `REVA_ACTOR_CLAIM`, or `REVA_ACTOR_CLIENT_CLAIM` on a gateway whose callers are all agents |
+| A call is recorded under the wrong agent, for example under the target of an earlier call | The agent sent a token other than the one on its own inbound request, for example one issued for an earlier hop | Send the token from the inbound request on every call the agent makes — see [Which Token to Send](/plugins/aws-interceptor/what-agents-must-send#which-token-to-send) |
+| A policy never fires on an agent-to-agent call | The values are not in `metadata`, their names differ from the policy's, or the value was left out by a context rule | See [What Agents Must Send](/plugins/aws-interceptor/what-agents-must-send); `REVA_DEBUG` names what was left out |
+| The gateway reports it cannot invoke the interceptor | The gateway's role lacks `lambda:InvokeFunction` on the function | See [Attach and Update Agents](/plugins/aws-interceptor/set-up/attach-and-update-agents) |

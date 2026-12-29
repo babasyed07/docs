@@ -1,0 +1,45 @@
+---
+title: "Connection"
+description: "Configuration Reference: the environment variables that connect the guardrail to your Reva PDP."
+---
+
+Every field below is an environment variable, read the same way `.env.example` documents it.
+
+| Field | Type | Default | Purpose |
+|:--|:--|:--|:--|
+| `REVA_PDP_URL` | string | **required** | PDP host, or a full evaluation URL |
+| `REVA_EVAL_PATH` | string | schema-dependent | Path appended when `REVA_PDP_URL` is a bare host |
+| `REVA_POLICYSTORE_ID` | string | **required** | Policy store to evaluate against |
+| `REVA_AUTH_TOKEN` | string | **required** | Bearer token presented to the PDP on every evaluation |
+
+#### REVA_PDP_URL
+
+The PDP host, or a full URL. A path already ending in `/evaluation` is used as given; otherwise `REVA_EVAL_PATH` is appended.
+
+```bash
+REVA_PDP_URL=https://api.example.reva.ai
+```
+
+#### REVA_EVAL_PATH
+
+Default `/pdp/v2/ai/evaluation` under the `agent_v5` schema, `/pdp/access/v1/evaluation` under `vanilla`. Appended to `REVA_PDP_URL` only when that's a bare host — a full URL in `REVA_PDP_URL` is used as given, and this variable has no effect.
+
+#### REVA_POLICYSTORE_ID
+
+Sent as the `policyStoreId` header on every evaluation request.
+
+```bash
+REVA_POLICYSTORE_ID=<your-policy-store-id>
+```
+
+#### REVA_AUTH_TOKEN
+
+The runtime PDP OAuth token. `Bearer ` is added automatically if missing.
+
+```bash
+REVA_AUTH_TOKEN=<token>
+```
+
+<Warning>
+  This is a bearer credential with policy-evaluation rights. Treat it like any other plaintext secret: keep `.env` out of source control, and prefer your platform's secrets manager over a literal value in production.
+</Warning>

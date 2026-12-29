@@ -1,0 +1,36 @@
+---
+title: "Decisions"
+description: "How Reva's answer becomes an allow or a refusal, the human-approval path, and what gets logged."
+---
+
+| Reva answers | Outcome |
+|:--|:--|
+| `2xx` with `decision: true` | allow |
+| `2xx` with `decision: false`, or any other `2xx` JSON without `decision: true` | deny |
+| `403` with `decision` or `error_type` | deny |
+| `401` with `error_type` `USER_NOT_FOUND` or `USER_DISABLED` | deny |
+| `2xx` with `guardrails.outcome: conditional_allow` | deny, unless [`reva-conditional-allow`](/plugins/azure-apim/configuration-reference/payload#reva-conditional-allow) |
+| a deny with an approvable obligation | deny with an approval token (see [Human Approval](#human-approval)) |
+| `400` after a request that carried context | evaluated again without context |
+| other `4xx` | refused, even with [`reva-fail-open`](/plugins/azure-apim/configuration-reference/enforcement#reva-fail-open) |
+| unreachable, timeout (retried twice), `401`, `403` without a decision, `404`, `408`, `413`, `424`, `425`, `429`, `5xx`, unreadable | no decision: refused unless `reva-fail-open` |
+
+A refusal is [`reva-deny-status`](/plugins/azure-apim/configuration-reference/enforcement#reva-deny-status) with `{"message": "...", "reason": "..."}`. For a JSON-RPC request (MCP, A2A) it is a JSON-RPC error with the request's `id`, code `-32003`, and the reason in `error.data`. A first call with no usable user is refused with `401` before Reva is asked, whatever the mode.
+
+## Human Approval
+
+When Reva denies with an approvable obligation, the refusal carries `approval_required`, `approval_token`, `token_id`, `expires_at`, `action`, `resource`, and `ask_reason`, and the headers `X-Reva-Approval-Token` and `X-Reva-Approval-Message`. Once a person approves, the caller sends the same request again with `X-Reva-Approval-Token`.
+
+## What Gets Logged
+
+Every evaluated call writes one `trace` record (source `reva-ai-runtime-authorization`, severity `information`) with the outcome, the action and resource, and the trace id — never the prompt. It reaches Application Insights when the API's diagnostic setting logs `information`.
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+|:--|:--|
+| Every evaluated call is refused with `authorization service unavailable`-type reasons | [`reva-host`](/plugins/azure-apim/configuration-reference/connection#reva-host) points at the wrong host, or [`reva-auth-token`](/plugins/azure-apim/configuration-reference/connection#reva-auth-token) was rejected |
+| A call that should be blocked goes through | [`reva-monitor-mode`](/plugins/azure-apim/configuration-reference/enforcement#reva-monitor-mode) is still on, or `reva-fail-open` is masking an outage as an allow |
+| Nested hops are evaluated as the user instead of the agent | `Txn-Token` was not forwarded unchanged on that hop — see [Which Token to Send](/plugins/azure-apim/what-callers-must-send#which-token-to-send) |
+| Turns aren't joined into one conversation | confirm every agent forwards `traceparent` unchanged, and the first call of each turn carries the same chat id at [`reva-session-key`](/plugins/azure-apim/configuration-reference/payload#reva-session-key) |
+| A call is refused with `401` before Reva is ever asked | no usable JWT on the first call — this is unaffected by `reva-monitor-mode`, `reva-fail-open`, or `reva-deny-status` |

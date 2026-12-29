@@ -1,0 +1,23 @@
+---
+title: "Connection"
+description: "Configuration Reference: the named value and variable that connect the fragments to your Reva tenant."
+---
+
+`reva-auth-token` is a named value, created during [install](/plugins/azure-apim/set-up/install-the-fragments). Every other setting below is a `set-variable` placed before `<include-fragment fragment-id="reva-authorize" />`, at any scope, so one API can differ from the rest.
+
+| Setting | Default | Purpose |
+|:--|:--|:--|
+| `reva-auth-token` | **required** | The Reva auth token, from the Reva console under Settings. Secret or Key Vault named value. |
+| `reva-host` | `api.reva.ai` | Reva host or base URL, for a tenant elsewhere |
+
+#### reva-auth-token
+
+The Reva auth token, created as a named value during install. Without it, every evaluated call is refused.
+
+#### reva-host
+
+Reva host or base URL, for a tenant elsewhere than `api.reva.ai`. `https://` is added when there is no scheme.
+
+```xml
+<set-variable name="reva-host" value="api.example.reva.ai" />
+```

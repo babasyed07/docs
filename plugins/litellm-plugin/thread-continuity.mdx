@@ -1,0 +1,18 @@
+---
+title: "Thread Continuity"
+description: "How the guardrail resolves a thread id so a multi-turn conversation is evaluated as a whole."
+---
+
+A thread id is resolved in this order, first match wins:
+
+1. `X-Reva-Thread-Id` header
+2. `metadata.thread_id`, then `metadata.threadId`
+3. `x-litellm-session-id` header
+4. The A2A message's `contextId`
+5. `metadata.session_id` — unless an `x-litellm-trace-id` header is present, since LiteLLM copies a trace id into that field
+
+The transport session id (`mcp-session-id`) and the traceparent are never used for this: a trace is one message, a thread is the conversation. A resolved id outside `[A-Za-z0-9._:@-]{1,128}` is skipped.
+
+Once resolved, the thread id is sent to the PDP as the `X-Reva-Thread-Id` header, `session.id`, and `threadId`/`thread_id` at the top level. On a tool hop, it is also added as `inputValues.thread_id`/`threadId` — on a copy of the arguments, not the originals the tool actually receives. It is sent the same value, several ways, since which field the decision log reads from is still being finalized on Reva's side, and it is never sent inside `context`. Without a resolvable thread, nothing thread-related is sent and `session.id` is a per-call id.
+
+To pass the thread id on to an MCP server as well, list it in that server's `extra_headers` config. Never list `authorization` there.

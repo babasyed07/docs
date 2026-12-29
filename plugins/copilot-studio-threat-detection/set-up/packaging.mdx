@@ -1,0 +1,10 @@
+---
+title: "Packaging"
+description: "Set Up: building each function's deployment zip."
+---
+
+Each function is built from the service directory with `./build.sh`, which installs production dependencies and writes `dist/<name>.zip` with `index.mjs` at the zip root.
+
+To build a function manually instead, assemble a folder containing a copy of the right `handlers/<name>.mjs` as `index.mjs`, alongside `shared/` and `node_modules/`, then zip those three at the folder root.
+
+Either way, upload the zip and set the handler to `index.handler`, on Node.js 18 or later, or 24.x.

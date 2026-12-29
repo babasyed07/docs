@@ -1,0 +1,40 @@
+---
+title: "Routing and Response"
+description: "Configuration Reference: response headers, the streamable MCP route, and A2A agent mapping."
+---
+
+| Field | Type | Default | Purpose |
+|:--|:--|:--|:--|
+| `REVA_RESPONSE_HEADERS` | boolean | on | Add the `X-Reva-*` headers to the response |
+| `REVA_MCP_STREAMABLE` | string | `deny` | Behavior on the streamable `/mcp` route |
+| `REVA_A2A_AGENT_MAP` | string | — | Maps A2A target names to Reva agent resources |
+| `REVA_AGENT_ID` | string | — | Fallback subject when a request names no agent |
+| `REVA_GATEWAY_ID` | string | `litellm` | Stamped into `context.gateway` |
+
+#### REVA_RESPONSE_HEADERS
+
+On by default. Controls whether the `X-Reva-*` headers are added to the response.
+
+#### REVA_MCP_STREAMABLE
+
+Default `deny`. Set to `allow` to let streamable `/mcp` tool calls through unevaluated, with a warning logged.
+
+```bash
+REVA_MCP_STREAMABLE=allow
+```
+
+<Note>
+  This only affects the streamable `/mcp` route. `pre_call` and `pre_mcp_call` evaluate exactly as configured elsewhere, regardless of this setting.
+</Note>
+
+#### REVA_A2A_AGENT_MAP
+
+A `name=entity-id,…` list for resolving A2A targets to Reva agent resources.
+
+```bash
+REVA_A2A_AGENT_MAP=billing-agent=agent-42,support-agent=agent-7
+```
+
+#### REVA_AGENT_ID and REVA_GATEWAY_ID
+
+`REVA_AGENT_ID` is a fallback subject used when a request names no agent. `REVA_GATEWAY_ID` (default `litellm`) is stamped into `context.gateway` on every evaluation request.

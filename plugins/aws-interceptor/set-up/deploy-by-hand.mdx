@@ -1,0 +1,56 @@
+---
+title: "Deploy by Hand"
+description: "Set Up: create the token secret, the execution role, and the Lambda function yourself."
+---
+
+Names used below (change them if you like): role `reva-interceptor-role`, function `reva-agentcore-interceptor`. Replace `<region>` and `<account-id>` throughout.
+
+<Steps>
+  <Step title="Store the RTG token in Secrets Manager">
+    The token is not kept in the function's configuration. The function reads it from a Secrets Manager secret on the first call it evaluates, keeps it for 5 minutes, and reads it again after that — so rotating the token is a change to the secret, with no redeploy. Create the secret in the **same region** as the function.
+
+    **Console:** Secrets Manager → Store a new secret → Secret type: Other type of secret → **Plaintext** tab → the token alone → Secret name `reva/secrets` → Store. A key/value secret works too: use the key `RTG_TOKEN` and the token as its value.
+
+    **Recommended:** point the function at the secret by its full ARN, set as `REVA_TOKEN_SECRET` in a later step. The function then fetches exactly that secret, whatever it is called and whichever account it is in. Without the variable it falls back to the name `reva/secrets`.
+
+    In a JSON secret the function reads the field `RTG_TOKEN` by default; set `REVA_TOKEN_SECRET_KEY` to use another field name.
+  </Step>
+  <Step title="Create the Lambda's execution role">
+    The role lets the function write its logs and read the token secret.
+
+    **Console:** IAM → Roles → Create role → Trusted entity: AWS service → Use case: Lambda → attach the managed policy `AWSLambdaBasicExecutionRole` → name it `reva-interceptor-role`. Then add an inline policy granting `secretsmanager:GetSecretValue` on the secret's ARN (Secrets Manager adds a random suffix, so scope the resource to `arn:aws:secretsmanager:<region>:<account-id>:secret:reva/secrets-*`, or the exact ARN once you set `REVA_TOKEN_SECRET`).
+
+    Without `secretsmanager:GetSecretValue` every call is denied with `token_unavailable`. A secret encrypted with your own KMS key also needs `kms:Decrypt` on it.
+  </Step>
+  <Step title="Build the zip" id="build-the-zip">
+    From the root of the interceptor's code (the folder containing `handler.py`):
+
+    ```bash
+    zip -r interceptor.zip handler.py interceptor -x "*__pycache__*"
+    ```
+
+    `handler.py` must sit at the top of the zip, next to the `interceptor/` folder — check with `unzip -l interceptor.zip`.
+  </Step>
+  <Step title="Create the Lambda function and upload the zip">
+    **Console:** Lambda → Create function → Author from scratch → Function name `reva-agentcore-interceptor` → Runtime Python 3.12 (3.11 or newer) → Architecture x86_64 or arm64 (pure Python, either works) → use the existing execution role `reva-interceptor-role` → Create function. Then:
+
+    1. Code tab → Upload from → .zip file → `interceptor.zip`.
+    2. Code tab → Runtime settings → Handler: `handler.lambda_handler`.
+    3. Configuration tab → General configuration → Memory `256 MB`, Timeout `1 min`.
+
+    <Warning>
+      The timeout must be well above the interceptor's RTG timeout setting (15 seconds by default) — see [Diagnostics](/plugins/aws-interceptor/configuration-reference/diagnostics). AWS does not document the gateway's own limit on how long it waits for an interceptor, so keep calls fast.
+    </Warning>
+  </Step>
+  <Step title="Set the environment variables">
+    One variable is recommended: `REVA_TOKEN_SECRET`, set to the secret's full ARN. No variable is strictly required — the host defaults to `https://api.reva.ai`, and the token is looked up by the name `reva/secrets` if the variable is not set. See [Connection](/plugins/aws-interceptor/configuration-reference/connection) for the full set.
+
+    For the first run, also set `REVA_MONITOR_MODE=true` (a deny is logged but the call still goes through) and `REVA_DEBUG=true` (logs the event's shape and the RTG request — it contains prompts). Remove both before real use.
+
+    <Note>
+      A bad value never crashes the function: it is reported in the log and every call is denied with `config_error` until you fix it.
+    </Note>
+  </Step>
+</Steps>
+
+Next: [Attach and Update Agents](/plugins/aws-interceptor/set-up/attach-and-update-agents).

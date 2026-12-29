@@ -1,0 +1,37 @@
+---
+title: "Decisions"
+description: "What the interceptor does with each RTG outcome, and how a human-approval ask is surfaced."
+---
+
+| RTG outcome | Result |
+|:--|:--|
+| A `403` with a verdict, a `2xx` with `decision: false`, a `2xx` with no `decision: true`, or `401` with `USER_NOT_FOUND`/`USER_DISABLED` | **Deny** (`REVA_MONITOR_MODE=true` logs it and passes instead) |
+| Any other RTG `4xx` (the request itself is invalid) | **Deny**, never fails open. A `400` caused by context alone is retried once without it |
+| RTG `401`/`404`/`408`/`413`/`424`/`425`/`429`/`5xx`, a `403` with no verdict, a timeout, or unreachable | **Deny**; **pass** if `REVA_FAIL_OPEN=true`. Transient faults are retried once |
+| `200` with `decision: false` and an approvable obligation carrying a wait-mode approval token | **Deny**, with the approval fields below (`REVA_MONITOR_MODE=true` logs it and passes) |
+| `200` with a legacy `conditional_allow` guardrail outcome and no approval token | **Deny** by default; `REVA_CONDITIONAL_ALLOW=allow` passes it |
+| The RTG token can't be read from Secrets Manager (and none was read before) | **Deny** with `token_unavailable`, never fails open |
+| No user token, no principal claim, a malformed body, a batch containing a tool call, bad configuration, or an internal error | **Deny**, never fails open |
+
+A deny is HTTP `403` (`REVA_DENY_STATUS`). MCP and A2A calls get a JSON-RPC error whose `data.code` says why; a plain Runtime call gets `{"error": {"type": "permission_denied", "code": ..., "message": ...}}`. The caller sees `REVA_DENY_MESSAGE` and the code; the RTG's specific reason stays in the Lambda log. Tokens, JWTs, and headers are never logged.
+
+## Human Approval (Wait-Mode Ask)
+
+When the RTG denies with an approvable obligation, the deny additionally carries `approval_required`, `approval_token`, `token_id`, `expires_at`, `action`, `resource`, and `ask_reason` on the body (JSON-RPC puts them under `error.data`), and sets the response headers `X-Reva-Approval-Token` / `X-Reva-Approval-Message`. Once a person approves, the caller retries the same request with `X-Reva-Approval-Token` set. The token is reusable until it expires.
+
+## Codes
+
+| Code | Meaning |
+|:--|:--|
+| `policy_denied` | The RTG said no, or `conditional_allow` with `REVA_CONDITIONAL_ALLOW=deny` |
+| `rtg_rejected` | The RTG found the request invalid |
+| `rtg_unavailable` | The RTG could not be asked, or answered with an outage-type status |
+| `token_unavailable` | The RTG token could not be read from Secrets Manager |
+| `config_error` | A configuration value is invalid; the log line names it |
+| `missing_authorization`, `invalid_authorization`, `principal_unresolved` | No bearer token, not a JWT, or no user claim |
+| `traceparent_missing` | No trace id, and `REVA_ON_MISSING_TRACEPARENT=deny` |
+| `malformed_body`, `batch_unsupported`, `malformed_event` | The request is not something the interceptor can judge safely |
+| `unresolvable_resource`, `unclassified_traffic` | No entity id could be worked out, or `REVA_UNCLASSIFIED=deny` |
+| `internal_error` | An unexpected exception, turned into a deny |
+
+The interceptor never raises: an unexpected exception becomes a deny, and everything it writes is safe to repeat.

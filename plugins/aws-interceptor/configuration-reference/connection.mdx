@@ -1,0 +1,41 @@
+---
+title: "Connection"
+description: "Configuration Reference: the environment variables that connect the interceptor to your Reva tenant."
+---
+
+Everything is a Lambda environment variable. None is strictly required — the defaults connect to `https://api.reva.ai` and look up the token secret by the name `reva/secrets`.
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `REVA_BASE_URL` | `https://api.reva.ai` | RTG base URL; the path is fixed |
+| `REVA_TOKEN_SECRET` | `reva/secrets` | The Secrets Manager secret holding the RTG credential |
+| `REVA_TOKEN_SECRET_KEY` | `RTG_TOKEN` | The field inside a JSON secret that holds the token |
+| `REVA_AUTH_MODE` | `api-token` | How the token is sent to the RTG |
+| `REVA_POLICY_STORE_ID` | — | Sent as `policyStoreId` in bearer mode |
+| `REVA_VERIFY_USER_SCOPE`, `REVA_ORIGIN_APP` | off | The edge's known-user check |
+
+#### REVA_BASE_URL
+
+The RTG base URL. Only change it when your tenant is not at `https://api.reva.ai`.
+
+#### REVA_TOKEN_SECRET and REVA_TOKEN_SECRET_KEY
+
+**Recommended: set `REVA_TOKEN_SECRET` to the secret's full ARN** — for example `arn:aws:secretsmanager:us-west-2:123456789012:secret:reva/secrets-AbCdEf`. The name is only the fallback, and a secret in another account needs its ARN (see [Several AWS Accounts](/plugins/aws-interceptor/several-aws-accounts)).
+
+The secret is read on the first evaluated call and every 5 minutes after that. A plaintext secret is used as the token directly; a JSON secret is read at the key named by `REVA_TOKEN_SECRET_KEY` (default `RTG_TOKEN`) — set it when the token is kept under a different field name.
+
+<Warning>
+  There is no `REVA_TOKEN` variable. Setting one is a configuration error, so a token is never left sitting in the function's own configuration by accident.
+</Warning>
+
+#### REVA_AUTH_MODE
+
+`api-token` (the default) sends `X-API-Token: Bearer <token>` to the RTG, while the user's JWT stays on `REVA_USER_JWT_HEADER` (default `Authorization`). `bearer` sends the token itself as `Authorization: Bearer`, plus `policyStoreId` if `REVA_POLICY_STORE_ID` is set. The summarize call always uses `Authorization: Bearer`, regardless of this setting.
+
+#### REVA_POLICY_STORE_ID
+
+Optional, and sent only in bearer mode. Normally unnecessary — the edge gateway takes the store from the token itself. Needed only when the RTG is called directly.
+
+#### REVA_VERIFY_USER_SCOPE and REVA_ORIGIN_APP
+
+Off by default. `REVA_VERIFY_USER_SCOPE=true` sends `X-Reva-Verification-Codes: CODE_USER_SCOPE` and requires `REVA_ORIGIN_APP` (sent as `X-API-Origin-App`) — without it, this is a configuration error.

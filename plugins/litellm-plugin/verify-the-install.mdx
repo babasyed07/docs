@@ -1,0 +1,16 @@
+---
+title: "Verify the Install"
+description: "Confirm the guardrail is loaded and evaluating calls."
+---
+
+<Steps>
+  <Step title="Run the offline contract test">
+    `test_reva_auth_hook.py` checks what the hook sends the PDP and what it answers the caller, with no network and no running proxy. All checks passing exits `0`.
+  </Step>
+  <Step title="Start the proxy with the Reva environment set">
+    Fill in the store id and token from `.env.example`, then start the proxy against `litellm_config.example.yaml`.
+  </Step>
+  <Step title="Make a call and check the response">
+    An allowed call returns 200 with an `X-Reva-Decision: allow` header and an `X-Reva-Trace-Id`. Look that trace id up in the Reva decision log to confirm the call was actually evaluated.
+  </Step>
+</Steps>

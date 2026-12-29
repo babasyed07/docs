@@ -37,6 +37,14 @@
     {
       "source": "/enrich-identity-tokens-with-policy-based-claims",
       "destination": "/enrich-tokens-with-policy-based-claims"
+    },
+    {
+      "source": "/plugins/litellm-plugin",
+      "destination": "/plugins/litellm-plugin/overview"
+    },
+    {
+      "source": "/plugins/copilot-studio-threat-detection",
+      "destination": "/plugins/copilot-studio-threat-detection/overview"
     }
   ],
   "navigation": {
@@ -367,8 +375,126 @@
                   "plugins/kong-plugin/a-rollout-that-works"
                 ]
               },
-              "plugins/litellm-plugin",
-              "plugins/copilot-studio-threat-detection"
+              {
+                "group": "Azure API Management Policy",
+                "expanded": true,
+                "pages": [
+                  "plugins/azure-apim/overview",
+                  "plugins/azure-apim/before-you-begin",
+                  {
+                    "group": "Set Up",
+                    "expanded": true,
+                    "pages": [
+                      "plugins/azure-apim/set-up/install-the-fragments",
+                      "plugins/azure-apim/set-up/turn-it-on"
+                    ]
+                  },
+                  "plugins/azure-apim/how-a-call-is-classified",
+                  "plugins/azure-apim/what-callers-must-send",
+                  {
+                    "group": "Configuration Reference",
+                    "expanded": true,
+                    "pages": [
+                      "plugins/azure-apim/configuration-reference/connection",
+                      "plugins/azure-apim/configuration-reference/enforcement",
+                      "plugins/azure-apim/configuration-reference/identity",
+                      "plugins/azure-apim/configuration-reference/payload",
+                      "plugins/azure-apim/configuration-reference/diagnostics"
+                    ]
+                  },
+                  "plugins/azure-apim/decisions",
+                  "plugins/azure-apim/verify-the-setup"
+                ]
+              },
+              {
+                "group": "AWS AgentCore Gateway Interceptor",
+                "expanded": true,
+                "pages": [
+                  "plugins/aws-interceptor/overview",
+                  "plugins/aws-interceptor/before-you-begin",
+                  {
+                    "group": "Set Up",
+                    "expanded": true,
+                    "pages": [
+                      "plugins/aws-interceptor/set-up/deploy-with-cloudformation",
+                      "plugins/aws-interceptor/set-up/deploy-by-hand",
+                      "plugins/aws-interceptor/set-up/attach-and-update-agents"
+                    ]
+                  },
+                  "plugins/aws-interceptor/what-agents-must-send",
+                  "plugins/aws-interceptor/how-a-call-is-classified",
+                  "plugins/aws-interceptor/context-variables",
+                  "plugins/aws-interceptor/who-is-calling",
+                  {
+                    "group": "Configuration Reference",
+                    "expanded": true,
+                    "pages": [
+                      "plugins/aws-interceptor/configuration-reference/connection",
+                      "plugins/aws-interceptor/configuration-reference/enforcement",
+                      "plugins/aws-interceptor/configuration-reference/identity",
+                      "plugins/aws-interceptor/configuration-reference/diagnostics"
+                    ]
+                  },
+                  "plugins/aws-interceptor/decisions",
+                  "plugins/aws-interceptor/going-live",
+                  "plugins/aws-interceptor/several-aws-accounts",
+                  "plugins/aws-interceptor/verify-it",
+                  "plugins/aws-interceptor/troubleshooting"
+                ]
+              },
+              {
+                "group": "LiteLLM Plugin",
+                "expanded": true,
+                "pages": [
+                  "plugins/litellm-plugin/overview",
+                  "plugins/litellm-plugin/before-you-begin",
+                  "plugins/litellm-plugin/set-up",
+                  "plugins/litellm-plugin/how-a-call-is-classified",
+                  "plugins/litellm-plugin/thread-continuity",
+                  "plugins/litellm-plugin/when-a-call-is-refused",
+                  {
+                    "group": "Configuration Reference",
+                    "expanded": true,
+                    "pages": [
+                      "plugins/litellm-plugin/configuration-reference/connection",
+                      "plugins/litellm-plugin/configuration-reference/enforcement",
+                      "plugins/litellm-plugin/configuration-reference/identity",
+                      "plugins/litellm-plugin/configuration-reference/routing-and-response"
+                    ]
+                  },
+                  "plugins/litellm-plugin/verify-the-install",
+                  "plugins/litellm-plugin/troubleshooting"
+                ]
+              },
+              {
+                "group": "Copilot Studio Threat Detection",
+                "expanded": true,
+                "pages": [
+                  "plugins/copilot-studio-threat-detection/overview",
+                  "plugins/copilot-studio-threat-detection/before-you-begin",
+                  "plugins/copilot-studio-threat-detection/functions-reference",
+                  {
+                    "group": "Configuration Reference",
+                    "expanded": true,
+                    "pages": [
+                      "plugins/copilot-studio-threat-detection/configuration-reference/storage",
+                      "plugins/copilot-studio-threat-detection/configuration-reference/authentication",
+                      "plugins/copilot-studio-threat-detection/configuration-reference/policy",
+                      "plugins/copilot-studio-threat-detection/configuration-reference/observability"
+                    ]
+                  },
+                  {
+                    "group": "Set Up",
+                    "expanded": true,
+                    "pages": [
+                      "plugins/copilot-studio-threat-detection/set-up/installing-the-service",
+                      "plugins/copilot-studio-threat-detection/set-up/packaging",
+                      "plugins/copilot-studio-threat-detection/set-up/api-gateway"
+                    ]
+                  },
+                  "plugins/copilot-studio-threat-detection/verify-the-install"
+                ]
+              }
             ]
           },
           {

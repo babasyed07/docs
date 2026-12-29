@@ -1,0 +1,15 @@
+---
+title: "Before You Begin"
+description: "What you need before setting up the Reva LiteLLM Guardrail."
+---
+
+You need:
+
+- **LiteLLM 1.88.0** running as a proxy.
+- **The plugin files** — `reva_auth_hook.py`, `litellm_config.example.yaml`, and `.env.example`. Contact [info@reva.ai](mailto:info@reva.ai) to obtain them.
+- **A Reva policy store** with the models, MCP servers, and agents you want to govern, and policies that permit the calls you expect.
+- **An authorization token** for the PDP, and the policy store's id — both go into the plugin's environment variables. See [Configuration Reference](/plugins/litellm-plugin/configuration-reference/connection).
+
+<Note>
+  The guardrail's own package contents, besides the three files above, are a minimal example config (one model, one MCP server, the two `guardrails:` registrations) and an offline contract test you can run with no network and no running proxy.
+</Note>

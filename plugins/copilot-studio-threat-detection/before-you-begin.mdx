@@ -1,0 +1,21 @@
+---
+title: "Before You Begin"
+description: "What you need before deploying the Copilot Studio Threat Detection service."
+---
+
+You need:
+
+- **Node.js 18 or later** (or 24.x) to build and run the Lambda functions.
+- **The service's source** — contact [info@reva.ai](mailto:info@reva.ai) to obtain it.
+- **A DynamoDB table**, in the single-table layout below.
+- **IAM permissions** for `dynamodb:GetItem`, `PutItem`, `Query`, `UpdateItem`, and `BatchWriteItem` on that table.
+
+## Data Model
+
+One DynamoDB table, partition key `pk` and sort key `sk`. On-demand capacity is sufficient outside heavy production load.
+
+| Item | Keys | Holds |
+|:--|:--|:--|
+| Policy | `pk = APP`, `sk = POLICY` | `blockedTerms`, `blockedToolNames`, `updatedAt` |
+| Sequence | `pk = APP`, `sk = _META` | `eventSeq` — maintained automatically |
+| Event | `pk = EVENT`, `sk = <sortable>#<uuid>` | The observability payload for one recorded event, plus `id` and `timestamp` |

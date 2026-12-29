@@ -1,0 +1,17 @@
+---
+title: "Functions Reference"
+description: "The eight Lambda functions the service is packaged as, and what each one does."
+---
+
+Eight Lambda functions, one HTTP method each, all built as ESM (`.mjs`) modules. Each deployment zip has `index.mjs` at its root. All eight use the same handler entry point, `index.handler`.
+
+| Function | HTTP | Purpose |
+|:--|:--|:--|
+| `validate` | `POST /validate` | Copilot Studio's validation webhook. |
+| `analyze-tool-execution` | `POST /analyze-tool-execution` | Allow/block decision for a specific tool call — the enforcement point. |
+| `observability` | `GET /observability` | HTML dashboard. |
+| `observability-events-list` | `GET /observability/events` | Lists recent events. |
+| `observability-events-clear` | `DELETE /observability/events` | Clears recorded events. |
+| `observability-otel-export` | `POST /observability/otel-export` | Exports Reva decision logs through OTLP to a collector, for Datadog. |
+| `config-policy-read` | `GET /config/policy` | Reads the runtime policy. Requires `x-config-token`. |
+| `config-policy-write` | `PUT /config/policy` | Updates the runtime policy. Requires `x-config-token`. |

@@ -1,0 +1,40 @@
+---
+title: "Enforcement"
+description: "Configuration Reference: the fields that decide what happens on a refusal or a PDP fault."
+---
+
+| Field | Type | Default | Purpose |
+|:--|:--|:--|:--|
+| `REVA_HOOK_MODE` | string | `enforce` | `log` evaluates but never blocks |
+| `REVA_FAIL_MODE` | string | `closed` while enforcing | `open` lets a PDP fault through |
+| `REVA_PDP_TIMEOUT` | float | `5.0` | Time budget for the whole PDP call, retries included |
+| `REVA_PDP_RETRIES` | integer | `1` | Retries on transport errors and 408/425/429/5xx with no decision |
+
+#### REVA_HOOK_MODE
+
+Default `enforce`. Set to `log` to evaluate every call but let it through regardless of the decision — useful for rolling out a new policy store without risking a bad config blocking traffic.
+
+```bash
+REVA_HOOK_MODE=log
+```
+
+<Note>
+  `REVA_HOOK_MODE` decides whether a decision is enforced at all. `REVA_FAIL_MODE` decides what happens when no decision could be reached. They are independent.
+</Note>
+
+#### REVA_FAIL_MODE
+
+Defaults to `closed` while enforcing. Set to `open` to let a PDP fault through instead of blocking on it. Never applies to an actual policy deny — that's always enforced regardless of this setting.
+
+```bash
+REVA_FAIL_MODE=open
+```
+
+#### REVA_PDP_TIMEOUT and REVA_PDP_RETRIES
+
+`REVA_PDP_TIMEOUT` (default `5.0`) is the time budget for the whole PDP call, including retries. `REVA_PDP_RETRIES` (default `1`) retries transport errors and 408/425/429/5xx responses that carry no decision — never a decision itself, and never a refused credential.
+
+```bash
+REVA_PDP_TIMEOUT=5.0
+REVA_PDP_RETRIES=1
+```

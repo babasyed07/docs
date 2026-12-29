@@ -1,0 +1,16 @@
+---
+title: "Storage"
+description: "Configuration Reference: the DynamoDB table the service reads and writes."
+---
+
+| Field | Type | Default | Purpose |
+|:--|:--|:--|:--|
+| `DYNAMODB_TABLE_NAME` | string | **required**, except on `observability` | The single DynamoDB table this deployment uses |
+
+#### DYNAMODB_TABLE_NAME
+
+Required on every function except `observability`, which serves HTML only and makes no DynamoDB calls.
+
+```bash
+DYNAMODB_TABLE_NAME=reva-threat-detection
+```

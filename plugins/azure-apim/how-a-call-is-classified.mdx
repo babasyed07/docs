@@ -1,0 +1,18 @@
+---
+title: "How a Call Is Classified"
+description: "How the fragment classifies a request from its body, with the path used only in a few specific cases."
+---
+
+The request body decides what a call is. The path is used only for the A2A REST binding, the Responses API, and an Azure OpenAI deployment name.
+
+| Request | Reva action | Resource | Prompt sent |
+|:--|:--|:--|:--|
+| JSON-RPC `tools/call` (MCP), POST | `invokeTool` | `Tool`, id `params.name`, endpoint = backend | the arguments as `name=value, …` |
+| JSON-RPC `message/send`, `message/stream`, `SendMessage`, `SendStreamingMessage` (A2A), POST | `invokeAgent` | `Agent`, id and endpoint = backend | the message's text parts, and data parts as JSON (8 KiB each) |
+| POST `…/message:send` or `…/message:stream` (A2A REST) | `invokeAgent` | as above | as above |
+| A body with `messages` (chat completions, Anthropic Messages), or `input` on `…/responses` | `invokeModel` | `Model`, id = `model`, else the deployment in the path, else `unknown-model` | the newest user message with text |
+| Anything else | — | not evaluated; refused instead when `reva-unclassified` is `deny` and it has a body | |
+
+Other MCP and A2A methods (`initialize`, `tools/list`, `tasks/get`, …) are not evaluated. A JSON-RPC batch that contains a call above is refused. The backend is the API's service URL as `scheme://host[:port]`; set [`reva-endpoint`](/plugins/azure-apim/configuration-reference/payload#reva-endpoint) when that is not how Reva knows the server.
+
+See [Model Your Gateway in Reva](/plugins/kong-plugin/model-your-gateway-in-reva) for how to register models, MCP servers, and agents so the resource a Reva policy matches lines up with what the fragment reports.

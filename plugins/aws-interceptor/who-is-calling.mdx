@@ -1,0 +1,24 @@
+---
+title: "Who Is Calling"
+description: "How the interceptor resolves the principal, the acting agent, and the subject of a call — token enrich."
+---
+
+| | Where it comes from |
+|:--|:--|
+| **Principal** (`User`) | the bearer JWT's claim named by [`REVA_USER_CLAIM`](/plugins/aws-interceptor/configuration-reference/identity#reva_user_claim) (default `sub`), when [`REVA_USER_JWT_HEADER`](/plugins/aws-interceptor/configuration-reference/identity#reva_user_jwt_header) (default `Authorization`) is present |
+| **Agent (entry hop)** | optional: the agent acting for the user, read from the same JWT, at [`REVA_ACTOR_CLAIM`](/plugins/aws-interceptor/configuration-reference/identity#reva_actor_claim) (default `act.sub`, the current actor of an OAuth token exchange token, RFC 8693; with a nested `act`, the outermost one). With none there, and [`REVA_ACTOR_CLIENT_CLAIM`](/plugins/aws-interceptor/configuration-reference/identity#reva_actor_client_claim) set, that claim's value — unless it equals the user. An `act` that is not an object, or has no `sub`, names no agent |
+| **Subject (UI entry hop)** | the agent, when the JWT names one — otherwise the user from the JWT |
+| **Subject (nested hop)** | derived by the RTG from the transaction token; the JWT's `act` is not read on a nested hop |
+| **Groups** | optional: the claim in [`REVA_GROUPS_CLAIM`](/plugins/aws-interceptor/configuration-reference/identity#reva_groups_claim) becomes group memberships of the user, on the entry hop only |
+
+The gateway has already validated the JWT, so the interceptor decodes it without re-verifying. Nested agent identity comes from the minted transaction token, not from any header the agent sets itself — an agent sends the token it received, not one issued for another service.
+
+When an agent calls for the user, the same token names both: the user in the principal claim and the agent in `act` (an OAuth token exchange token, RFC 8693). A token with `"sub": "cust-1001"` and `"act": {"sub": "billing-agent"}` is evaluated as the agent `billing-agent` acting for the user `cust-1001`, so a policy can treat a customer and that customer's agent differently. The call is recorded as the agent's, not as the user's own utterance, and the user's groups stay the user's. A token that names no agent is evaluated as the user's own call. Only an entry call is read this way — a nested hop sends no subject or principal, even when its JWT carries `act`.
+
+If your sign-in names the agent only by its OAuth client, set `REVA_ACTOR_CLIENT_CLAIM` to `azp` or `client_id`. Its value then names the agent when the token has no `act`, unless it equals the user.
+
+<Warning>
+  Set `REVA_ACTOR_CLIENT_CLAIM` only on a gateway whose callers are all agents — a person's own app has an OAuth client too, and every call from it would be taken for an agent's.
+</Warning>
+
+The interceptor reads the agent from the token and nowhere else, so nothing in a request body — tool arguments, `_meta`, A2A `metadata` or message parts — can name one. It does not verify who the agent is: the sign-in that issues the token does, and the gateway validates the token before the interceptor reads it. Register the agent in Reva under the id the token carries, so a policy can match it.

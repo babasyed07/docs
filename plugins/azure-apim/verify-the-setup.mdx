@@ -1,0 +1,34 @@
+---
+title: "Verify the Setup"
+description: "Confirm the fragments are installed and evaluating calls."
+---
+
+<Steps>
+  <Step title="Send a call with no bearer token">
+    The fragment should refuse it before Reva is even asked, which proves it is installed and running:
+
+    ```
+    HTTP/1.1 401
+    {"message":"Blocked by Reva","reason":"..."}
+    ```
+
+    If another policy authenticates callers ahead of `reva-authorize`, add its credential so the request reaches this fragment instead.
+  </Step>
+  <Step title="Repeat with a JWT">
+    Add a bearer token carrying the claim named by [`reva-user-claim`](/plugins/azure-apim/configuration-reference/identity#reva-user-claim), and send a call that matches one of the shapes in [How a Call Is Classified](/plugins/azure-apim/how-a-call-is-classified).
+  </Step>
+  <Step title="Check the decision">
+    Look up the call in Application Insights, under the diagnostic trace named `reva-ai-runtime-authorization`, and in the Reva decision log. Both should show the same trace id.
+  </Step>
+</Steps>
+
+## See Also
+
+<CardGroup cols={2}>
+  <Card title="Connect Your Agents" icon="plug" href="/ai-workload-integration-options">
+    Compare the SDK, the Evaluation API, and gateway enforcement.
+  </Card>
+  <Card title="Developer Settings" icon="key" href="/ai-workload-developer-settings">
+    Where to find the token API Management presents.
+  </Card>
+</CardGroup>

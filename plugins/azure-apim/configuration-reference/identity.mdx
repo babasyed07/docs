@@ -1,0 +1,36 @@
+---
+title: "Identity"
+description: "Configuration Reference: how the fragment resolves the calling user, the acting agent, and group membership."
+---
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `reva-user-header` | `Authorization` | Header holding the user's JWT, when the caller's own credential uses `Authorization` |
+| `reva-user-claim` | `oid` | Claim naming the user |
+| `reva-actor-claim` | `act.sub` | Claim naming the agent acting for the user on a first call |
+| `reva-actor-client-claim` | none | Claim naming the agent by its OAuth client, when the token has no `act` |
+| `reva-groups-claim` | none | Claim with the user's groups |
+
+#### reva-user-header
+
+Header holding the user's JWT, when the caller's own credential uses `Authorization` for something else. `Bearer ` is optional.
+
+#### reva-user-claim
+
+Claim naming the user. An exact key first, then a dotted path (`realm_access.user`). Defaults to `oid`.
+
+```xml
+<set-variable name="reva-user-claim" value="sub" />
+```
+
+#### reva-actor-claim
+
+Claim, in the same JWT, naming the agent acting for the user on a first call. An exact key first, then a dotted path; with the default `act.sub`, the outermost `act` of an OAuth token exchange token. A token with no value there names no agent. See [Who the Call Is Evaluated As](/plugins/azure-apim/what-callers-must-send#who-the-call-is-evaluated-as).
+
+#### reva-actor-client-claim
+
+Claim holding the OAuth client (`azp`, `client_id`) that names the agent when the token has no value at `reva-actor-claim`, unless it equals the user. Set it only on a route whose callers are all agents.
+
+#### reva-groups-claim
+
+Claim with the user's groups, sent as `UserGroup` parents.

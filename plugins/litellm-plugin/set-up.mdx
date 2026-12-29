@@ -1,0 +1,19 @@
+---
+title: "Set Up"
+description: "Install the guardrail into an existing LiteLLM proxy."
+---
+
+<Steps>
+  <Step title="Drop in the hook">
+    Place `reva_auth_hook.py` next to your LiteLLM config. LiteLLM imports the guardrail module from the config's own directory.
+  </Step>
+  <Step title="Register both guardrails">
+    Add both `guardrails:` registrations from `litellm_config.example.yaml`. `pre_call` covers model and A2A calls; `pre_mcp_call` covers MCP tools. One does not cover the other — both are required for full coverage.
+  </Step>
+  <Step title="Set the Reva environment variables">
+    At minimum, `REVA_PDP_URL`, `REVA_POLICYSTORE_ID`, and `REVA_AUTH_TOKEN`. See [Configuration Reference](/plugins/litellm-plugin/configuration-reference/connection), or `.env.example`.
+  </Step>
+  <Step title="Start the proxy">
+    Start LiteLLM as usual, pointed at the config containing the guardrail registrations.
+  </Step>
+</Steps>
