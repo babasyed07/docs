@@ -1,0 +1,46 @@
+---
+title: "What Agents Must Send"
+description: "The headers and fields every agent must send so the interceptor can evaluate and correlate its calls."
+---
+
+| | Required | Why |
+|:--|:--|:--|
+| The user's JWT on `REVA_USER_JWT_HEADER` (default `Authorization: Bearer <user JWT>`), with `passRequestHeaders: true` on the gateway | Yes on the UI entry hop; forward it on nested hops when the runtime passes it along | Token enrich: the RTG reads the user from the JWT. If the same token also names an agent acting for the user, the entry call is evaluated as that agent's, with the user as principal. See [Who Is Calling](/plugins/aws-interceptor/who-is-calling). A nested hop does not read it. |
+| The same W3C **`traceparent`** on every call of one prompt | Yes | Correlates hops so the RTG can attach earlier history. |
+| A **session/thread id** on the UI chat turn: `X-Reva-Session-Id` (preferred), `X-Reva-Thread-Id`, an A2A `contextId`, or `Mcp-Session-Id` | Yes, for multi-turn chat and summarize | Links the turns of one chat. Sent to the RTG on the first call only — a nested hop (one carrying a transaction token) sends none. Without one, each prompt is its own chat. |
+| The **transaction token** from the request the agent is handling, on every nested call | Yes, for nested hops | Token enrich: the RTG derives the agent subject from the token. Send the token that arrived on the request the agent is handling, exactly as received, on every call it makes while handling it. See [Which Token to Send](#which-token-to-send). The gateway target's `allowedRequestHeaders` and the Runtime's `requestHeaderAllowlist` must include these header names, or AgentCore drops them before the agent ever sees them. |
+| `X-Reva-Approval-Token`, when retrying after a wait-mode ask | Only when retrying after an approval-required deny | The compact approval token from a prior ask refusal. The interceptor forwards it to the RTG and clears it before the upstream hop, so it is never passed on further. A token is reusable until it expires. |
+| Values a policy needs to see (countries, clients, …), in tool arguments or in `metadata` | Only where a policy reads them | Sent under their own names — see [Context Variables](/plugins/aws-interceptor/context-variables). |
+| Hop lists, conversation blocks, prior messages, turn numbers | No | Kept by the RTG; the interceptor only sends the session id. |
+
+An A2A call carries its extra values in `metadata`, a standard free-form A2A field:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "message/send",
+  "params": {
+    "message": {
+      "role": "user",
+      "parts": [{"text": "analyse at-risk projects for ACME"}],
+      "metadata": {"countries": ["ES", "PT"], "clients": ["ACME"]}
+    }
+  }
+}
+```
+
+Every key in the request's, the message's, and each part's `metadata` is sent on to the RTG under its own name, within the rules in [Context Variables](/plugins/aws-interceptor/context-variables); an empty value is left out.
+
+## Which Token to Send
+
+An agent sends the transaction token that arrived on the request it is handling, and sends that same token on every call it makes while handling that request — a tool call, then a call to another agent, in any order and in any number. For example, agent A receives token A, calls a tool, then calls agent B:
+
+```
+agent A  ->  tool      Txn-Token: <token A>    (from the request A received)
+agent A  ->  agent B   Txn-Token: <token A>    (the same token again)
+agent B  ->  tool      Txn-Token: <token B>    (from the request B received)
+```
+
+On each allow, the interceptor injects a token issued for the target on the request it sends there, so agent B receives token B. Agent A never sends token B. The interceptor adds no token to a response, so an agent only ever has the one it received — don't look for a new one to send on the next call. Reva takes the calling agent from the token, so a token issued for another service makes the next call look as if that service made it.
+
+The token is short-lived, and Reva sets the lifetime for your deployment. One token serves all of an agent's calls for a request, so the lifetime has to cover the whole time the agent spends on it.

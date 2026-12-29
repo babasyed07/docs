@@ -1,0 +1,49 @@
+---
+title: "Diagnostics"
+description: "Configuration Reference: prompt handling, timeouts, tracing, and debug logging."
+---
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `REVA_PROMPT_KEY` | `userQuery` | Name of the prompt field sent in the transaction |
+| `REVA_PROMPT_MAX_BYTES` | `12000` | Prompt length, clipped before it's sent to the RTG |
+| `REVA_TIMEOUT_SECONDS` | `15` | Per-attempt timeout calling the RTG |
+| `REVA_RETRIES` | `1` | Retries on a transient fault |
+| `REVA_SAFETY_MARGIN_MS` | `2000` | Time kept back from the Lambda's own deadline |
+| `REVA_TRACE_HEADER` | off | A fallback header carrying a trace id |
+| `REVA_ON_MISSING_TRACEPARENT` | `mint` | What to do when no trace id is present |
+| `REVA_EVAL_BUILTIN_TOOLS` | `false` | Whether to evaluate the gateway's own built-in search tool |
+| `REVA_TOOL_PARENTS` | `false` | Whether to also send the MCP server as the tool's parent |
+| `REVA_DEBUG` | `false` | Log the event's shape and the RTG request body |
+
+#### REVA_PROMPT_KEY
+
+Name of the prompt field inside the transaction body sent to the RTG. Defaults to `userQuery`; older policy stores use `content`.
+
+#### REVA_PROMPT_MAX_BYTES
+
+The prompt is clipped to this many bytes before being sent to the RTG. Defaults to `12000`.
+
+#### REVA_TIMEOUT_SECONDS, REVA_RETRIES, REVA_SAFETY_MARGIN_MS
+
+`REVA_TIMEOUT_SECONDS` (default `15`) is the per-attempt timeout calling the RTG. `REVA_RETRIES` (default `1`) retries a transient fault inside the time the Lambda has left. `REVA_SAFETY_MARGIN_MS` (default `2000`) is kept back from the function's own deadline, so the fail-closed path always gets to run even under time pressure.
+
+<Note>
+  The Lambda's own configured timeout (set when you create the function) must be well above `REVA_TIMEOUT_SECONDS`, since AWS does not document the gateway's own patience for an interceptor.
+</Note>
+
+#### REVA_TRACE_HEADER
+
+Off by default. A header name to read a trace id from, for callers that cannot send a standard `traceparent`.
+
+#### REVA_ON_MISSING_TRACEPARENT
+
+Defaults to `mint`: when no trace id is present, the interceptor creates one — that minted trace has no history, since nothing ties it to earlier hops. Set to `deny` to refuse calls with no trace id instead.
+
+#### REVA_EVAL_BUILTIN_TOOLS and REVA_TOOL_PARENTS
+
+Both off by default. `REVA_EVAL_BUILTIN_TOOLS=true` evaluates the gateway's own built-in search tool like any other tool call. `REVA_TOOL_PARENTS=true` also sends the owning MCP server as the tool's parent, along with its tool properties.
+
+#### REVA_DEBUG
+
+Off by default. Logs the shape of the incoming event and the full RTG request body — which contains prompts. Development only; never leave it on in production.

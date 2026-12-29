@@ -1,0 +1,32 @@
+---
+title: "Going Live, Updating, Rolling Back"
+description: "Before real traffic, rotating the token, updating the code, and rolling back."
+---
+
+## Before Real Traffic
+
+- Remove `REVA_DEBUG` and `REVA_MONITOR_MODE`. With monitor mode on, nothing is ever blocked.
+- Decide on `REVA_FAIL_OPEN`. The default `false` blocks calls while the RTG is unreachable; `true` lets them through — policy denials are never let through, only outages are.
+- Set a retention period on the function's log group. Logs hold trace and thread ids and a short hash of the user, never tokens, JWTs, or headers — with `REVA_DEBUG` on they also hold prompts.
+
+## Rotating the RTG Token
+
+Change the secret's value (Secrets Manager → the secret → Retrieve secret value → Edit). The function uses the new value within 5 minutes; nothing is redeployed. If a refresh ever fails, the last token it read keeps being used, and a `token_refresh_failed` warning is logged.
+
+## Updating the Code
+
+<Steps>
+  <Step title="Keep the version that works now">
+    Lambda → Code → Actions → Download .zip.
+  </Step>
+  <Step title="Rebuild and upload">
+    Rebuild the zip and upload it (Code → Upload from → .zip file). The handler and the environment variables stay as they are.
+  </Step>
+  <Step title="Run a test event">
+    See [Verify It](/plugins/aws-interceptor/verify-it).
+  </Step>
+</Steps>
+
+## Rolling Back
+
+Upload the zip you downloaded before the update. To take the interceptor out of the path altogether, remove it from the gateway's interceptor configuration.

@@ -5,7 +5,19 @@ description: "Create the policy store that holds your agents, schema, and polici
 
 An **agentic policy store** is the container for one agentic workload — its agents and entities, schema, policies, and decision logs.
 
-## Two Ways to Create a Store
+## Store Types
+
+From **Manage Policies**, **+ Create** offers three options: **Custom Application**, **Pro Code Agents**, and **Plugin and Low Code Agents**.
+
+<Frame caption="The store-creation menu: Custom Application, Pro Code Agents, Plugin and Low Code Agents.">
+  <img src="images/ai-workload-create-menu.png" alt="Create menu showing Custom Application, Pro Code Agents, and Plugin and Low Code Agents" />
+</Frame>
+
+- **Custom Application** — non-agentic application authorization. See [Custom Application Authorization](/custom-application-authorization/overview).
+- **Pro Code Agents** — the agentic flow covered below: onboard entities, then build and publish a topology before writing policies.
+- **Plugin and Low Code Agents** — also an agentic policy store, but it skips the topology step entirely. See [Plugin and Low-Code Agent Stores](#plugin-and-low-code-agent-stores) below.
+
+## Two Ways to Create a Pro-Code Store
 
 <Steps>
   <Step title="Assign an entity from the inventory">
@@ -62,3 +74,15 @@ With the store created, bring in the other entities and wire the topology:
 <Note>
   **Guardrails are auto-applied** to every new agentic policy store. Review and manage them in the [Guardrails](/guardrails/overview) section.
 </Note>
+
+## Plugin and Low-Code Agent Stores
+
+Choosing **Plugin and Low Code Agents** opens **Onboard Your Plugin and Low Code Agents** — the same **Basic Information** fields as the pro-code form (**Name**, **Application owner(s)**, **Portfolio**, **Application Tags**, **Description**). Click **Next**.
+
+<Frame caption="Onboard Your Plugin and Low Code Agents.">
+  <img src="images/ai-workload-plugin-onboard-form.png" alt="Onboard Your Plugin and Low Code Agents form" />
+</Frame>
+
+Unlike a pro-code store, this skips the topology designer entirely — the new store opens straight on its **Policies** tab, already carrying a default set of policies.
+
+To add a policy, click **Edit** on the Policies tab to open the Cedar policy designer, then **+ Policy**. See [Design Policies](/ai-workload-policy-design) for the policy fields themselves, including the **Code Builder** (`</>`) toggle that switches the same panel to a raw Cedar editor.

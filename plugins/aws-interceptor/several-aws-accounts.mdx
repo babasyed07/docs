@@ -1,0 +1,56 @@
+---
+title: "Several AWS Accounts"
+description: "Running the interceptor against resources split across more than one AWS account."
+---
+
+By default, the secret the function uses is in **its own account and region**, found by name. With several accounts there are two ways to go.
+
+## One Deployment per Account (Simplest)
+
+Repeat the setup in each account: its own secret, its own Lambda. Nothing is shared.
+
+## One Token for All Accounts
+
+Keep the secret in one account (A) and let the functions in the others (B) read it. Name the secret by its **full ARN** in `REVA_TOKEN_SECRET`; the function then asks Secrets Manager in the ARN's region. Nothing in the code changes, but AWS needs access granted on both sides and a key you manage:
+
+<Steps>
+  <Step title="Encrypt the secret with a customer-managed KMS key">
+    AWS's managed key `aws/secretsmanager` can't be used for cross-account access.
+  </Step>
+  <Step title="Allow the other account's role on the secret's resource policy (account A)">
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [{
+        "Effect": "Allow",
+        "Principal": {"AWS": "arn:aws:iam::<account-b>:role/reva-interceptor-role"},
+        "Action": "secretsmanager:GetSecretValue",
+        "Resource": "*"
+      }]
+    }
+    ```
+  </Step>
+  <Step title="Allow that role to decrypt on the KMS key's policy (account A)">
+    Grant `kms:Decrypt` and `kms:DescribeKey` to the account B role.
+  </Step>
+  <Step title="Grant the secret and the key on the Lambda role's own policy (account B)">
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {"Effect": "Allow", "Action": "secretsmanager:GetSecretValue",
+         "Resource": "arn:aws:secretsmanager:<region>:<account-a>:secret:reva/secrets-AbCdEf"},
+        {"Effect": "Allow", "Action": "kms:Decrypt",
+         "Resource": "arn:aws:kms:<region>:<account-a>:key/<key-id>"}
+      ]
+    }
+    ```
+  </Step>
+  <Step title="Point the function at the full ARN">
+    Set `REVA_TOKEN_SECRET` on the function in account B to the secret's full ARN.
+  </Step>
+</Steps>
+
+<Note>
+  Keep the interceptor Lambda itself in the gateway's own account — AWS's documentation does not describe a gateway invoking a function in another account.
+</Note>

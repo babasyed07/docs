@@ -1,0 +1,48 @@
+---
+title: "Overview"
+description: "Authorize every model, MCP, and A2A call passing through Azure API Management against a Reva policy store — with no application changes."
+---
+
+**Reva AI Runtime Authorization** authorizes LLM, MCP, and A2A traffic passing through Azure API Management by evaluating every call against Reva Trust Guardian, Reva's policy decision point. A call reaches its backend only when policy allows it.
+
+Azure API Management has no plugin runtime, so this is **policy only**: two fragments of policy XML, with C# policy expressions, plus one named value holding your Reva auth token.
+
+Like the Kong AI Gateway policy and the LiteLLM guardrail, it evaluates the **delegation chain**: the hops of one agent turn are correlated on a shared `traceparent`, and the turns of one chat on a session id, so a policy can be written against what an agent is doing across a conversation rather than one request in isolation. All three speak the same contract, so one Reva tenant and one set of policies serve every gateway.
+
+| Detail | Value |
+|:--|:--|
+| What it is | Two policy fragments: `reva-authorize` (inbound) and `reva-summarize` (outbound) |
+| Works with | Classic and v2 tiers (Developer, Basic, Standard, Premium, Basic v2, Standard v2, Premium v2), and the self-hosted gateway |
+| Does not work with | The Consumption tier (16 KiB policy limit, no MCP or A2A APIs), or the separate Azure AI Gateway resource, which has no XML policies |
+
+## What's in the Package
+
+| File | Contents |
+|:--|:--|
+| `policy/reva-authorize.xml` | Inbound fragment: classifies the call, asks Reva, allows or refuses |
+| `policy/reva-summarize.xml` | Outbound fragment: tells Reva the turn is complete |
+| `deploy/main.bicep` | Creates the `reva-auth-token` named value and the two fragments on an existing instance |
+| `examples/` | Where the fragments go: an All APIs scope, and a product of MCP servers and agents |
+
+## How It Works
+
+<Steps>
+  <Step title="Classify the call">
+    `reva-authorize` reads the request body. A JSON-RPC `tools/call` is an MCP tool call, a JSON-RPC `message/send` or `message/stream` (or the HTTP+JSON A2A equivalent) is an agent call, and a body with `messages` or `input` is a model call. Anything else is not evaluated — see [How a Call Is Classified](/plugins/azure-apim/how-a-call-is-classified).
+  </Step>
+  <Step title="Resolve the user">
+    On the first call of a turn, the user comes from the `Authorization: Bearer` JWT. When the same token names an agent acting for the user, the call is evaluated as the agent's, with the user as principal. See [What Callers Must Send](/plugins/azure-apim/what-callers-must-send).
+  </Step>
+  <Step title="Correlate the turn">
+    The trace id from the inbound `traceparent` ties the hops of one turn together. A later hop sends no subject or principal at all — Reva takes both from the `Txn-Token` it issued on the earlier hop.
+  </Step>
+  <Step title="Evaluate">
+    `reva-authorize` sends one evaluation request to Reva Trust Guardian and waits for a decision. See [Decisions](/plugins/azure-apim/decisions).
+  </Step>
+  <Step title="Enforce">
+    An allow proxies the request to the backend, with a `Txn-Token` and `X-REVA-TOKEN` attached for the next hop. Anything else ends the request with `reva-deny-status`, unless `reva-monitor-mode` is on.
+  </Step>
+  <Step title="Summarize the turn">
+    `reva-summarize`, in the outbound pipeline, posts the trace and thread id to Reva after the first call of a turn that went through, so later turns of the thread see this one.
+  </Step>
+</Steps>

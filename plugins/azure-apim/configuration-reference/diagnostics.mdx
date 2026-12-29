@@ -1,0 +1,22 @@
+---
+title: "Diagnostics"
+description: "Configuration Reference: trace forwarding, the summarize fragment, and debug logging."
+---
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `reva-forward-traceparent` | `true` | Send `traceparent` to the backend |
+| `reva-summarize` | `true` | Run `reva-summarize` for this scope |
+| `reva-debug` | `false` | Trace the request sent to Reva, prompt included, at `verbose` |
+
+#### reva-forward-traceparent
+
+Pass the `traceparent` used for the authorization decision on to the backend. Defaults to `true`, so one trace id spans API Management, your backend, and the Reva decision log.
+
+#### reva-summarize
+
+Whether `reva-summarize` runs for this scope. Defaults to `true`. `reva-summarize` posts `trace_id` and `thread_id` to Reva after the first call of a turn that went through, without waiting for an answer, so later turns of the thread see this one. It sends the answer text only for a model call that did not ask to stream. It never reads the response of an MCP, A2A, or streamed call, because reading it would make API Management buffer the response.
+
+#### reva-debug
+
+Traces the request sent to Reva, prompt included, at `verbose`. Leave it off in production — it logs prompt text.

@@ -1,0 +1,26 @@
+---
+title: "Before You Begin"
+description: "What you need before deploying the Reva interceptor for an AgentCore Gateway."
+---
+
+You need:
+
+- **An AWS account** where you may create an IAM role and a Lambda function, and may edit the gateway and its service role.
+- **An AgentCore Gateway** whose authorizer accepts the **user's JWT** — the interceptor reads the user from it.
+- **A Reva RTG token**, and the RTG base URL if it is not `https://api.reva.ai`, with your agents, tools, and policies already set up on the Reva side (including RTG trace/history tables for multi-hop context).
+- **The interceptor's code.** Contact [info@reva.ai](mailto:info@reva.ai) to obtain it.
+
+Create the Lambda in the **same region** as the gateway, and the token secret in the **Lambda's region**.
+
+There are two ways to set it up — pick one:
+
+| | CloudFormation | By hand |
+|:--|:--|:--|
+| What it does | Creates the token secret, the role, and the function in one stack | You create each of them yourself |
+| Choose it when | you want the quickest start | you want to control each piece, or already have some of them |
+
+Either way, you then attach the interceptor to the gateway and update your agents yourself, and check that it works. See [Deploy with CloudFormation](/plugins/aws-interceptor/set-up/deploy-with-cloudformation) or [Deploy by Hand](/plugins/aws-interceptor/set-up/deploy-by-hand).
+
+<Note>
+  Do not put the Lambda in a VPC unless the VPC can reach the RTG (internet or a private link). A function that cannot reach the RTG denies every call with `rtg_unavailable`.
+</Note>

@@ -1,0 +1,41 @@
+---
+title: "Observability"
+description: "Configuration Reference: the event feed, the Datadog export, and the dashboard's own base URL."
+---
+
+| Field | Type | Default | Purpose |
+|:--|:--|:--|:--|
+| `OBS_MAX_EVENTS` | integer | `200` | Maximum events returned by the event feed |
+| `REVA_DECISION_LOG_QUERY_URL` | string | — | Decision log endpoint queried by the export function |
+| `OTEL_COLLECTOR_OTLP_HTTP_URL` | string | — | OTLP collector endpoint decisions are forwarded to |
+| `REVA_DECISION_LOG_BODY_JSON` | string | demo filters | Optional JSON filter body for the decision log query |
+| `PUBLIC_API_BASE` | string | — | Full base URL, used by the dashboard |
+
+#### OBS_MAX_EVENTS
+
+Maximum events returned by the event feed. Defaults to 200.
+
+#### REVA_DECISION_LOG_QUERY_URL and OTEL_COLLECTOR_OTLP_HTTP_URL
+
+Used only by `observability-otel-export`: the Reva decision log endpoint to query, and the OTLP collector endpoint to forward decisions to.
+
+```bash
+REVA_DECISION_LOG_QUERY_URL=https://api.example.reva.ai/api/v1/logs/decision/query
+OTEL_COLLECTOR_OTLP_HTTP_URL=https://your-collector/v1/logs
+```
+
+<Note>
+  The collector itself is not part of this service — it's hosted separately, and this Lambda only calls it.
+</Note>
+
+#### REVA_DECISION_LOG_BODY_JSON
+
+Optional JSON filter body for the decision log query, overriding the default demo filters.
+
+#### PUBLIC_API_BASE
+
+Set on `observability`: the full base URL, including stage, with no trailing slash — so its dashboard can reach `/observability/events` when the routes aren't same-origin relative paths.
+
+```bash
+PUBLIC_API_BASE=https://abc123.execute-api.us-east-1.amazonaws.com/prod
+```

@@ -1,0 +1,31 @@
+---
+title: "Policy"
+description: "Configuration Reference: the seed policy, and the token that gates reading and writing it."
+---
+
+| Field | Type | Default | Purpose |
+|:--|:--|:--|:--|
+| `BLOCKED_TERMS` | string | — | Comma-separated seed policy terms |
+| `BLOCKED_TOOL_NAMES` | string | — | Comma-separated seed policy tool names |
+| `CONFIG_API_TOKEN` | string | **required** on policy and export endpoints | Must match the caller's `x-config-token` header |
+
+#### BLOCKED_TERMS and BLOCKED_TOOL_NAMES
+
+Comma-separated seed policy, used only to initialize the DynamoDB policy row when none exists yet. Once that row exists, use the `/config/policy` endpoints to change it.
+
+```bash
+BLOCKED_TERMS=delete production,drop table
+BLOCKED_TOOL_NAMES=send_email,execute_payment
+```
+
+#### CONFIG_API_TOKEN
+
+Required on `config-policy-read`, `config-policy-write`, and `observability-otel-export`. Must match the caller's `x-config-token` header exactly.
+
+```bash
+CONFIG_API_TOKEN=<token>
+```
+
+<Warning>
+  This token gates both reading and writing the live policy, so treat it as a production secret.
+</Warning>

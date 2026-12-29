@@ -1,0 +1,32 @@
+---
+title: "Step 2: Turn It On"
+description: "Set Up: include the fragments at the scope you want evaluated, starting in monitor mode."
+---
+
+Include the fragments at the scope that should be checked — All APIs, a product, or one API:
+
+```xml
+<inbound>
+    <!-- authenticate first: validate-jwt or validate-azure-ad-token -->
+    <set-variable name="reva-monitor-mode" value="true" />   <!-- report only, to start -->
+    <include-fragment fragment-id="reva-authorize" />
+    <base />
+</inbound>
+<outbound>
+    <base />
+    <include-fragment fragment-id="reva-summarize" />
+</outbound>
+```
+
+<Steps>
+  <Step title="Start in monitor mode">
+    With `reva-monitor-mode` set, nothing is blocked yet. Check the Reva decision log to see what the policy would have done.
+  </Step>
+  <Step title="Remove the monitor-mode line">
+    Once the decisions look right, remove `reva-monitor-mode` so refusals actually block the call.
+  </Step>
+</Steps>
+
+<Warning>
+  Include `reva-authorize` **once per request** — at one scope, not at both All APIs and an API under it. Do not put it in the policy document of an MCP server that Agent 365 manages, because Agent 365 writes its own policies there; use the product or All APIs scope instead.
+</Warning>

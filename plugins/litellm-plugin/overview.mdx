@@ -1,0 +1,53 @@
+---
+title: "Overview"
+description: "Authorize every model, tool, and agent call passing through a LiteLLM proxy against a Reva policy store — with no application changes."
+---
+
+The **Reva LiteLLM Guardrail** is a custom guardrail that enforces Reva policy at the **LiteLLM proxy**. Every model call, MCP tool call, and A2A agent call that passes through the proxy is evaluated by the Reva PDP before it reaches an upstream, and a denied call never leaves the proxy.
+
+The guardrail also evaluates multi-turn conversations as a whole. Calls that belong to the same thread are correlated and evaluated together, so a policy can be written against what an agent is actually doing across a conversation rather than against a single request in isolation.
+
+| Detail | Value |
+|:--|:--|
+| Plugin type | LiteLLM `CustomGuardrail` |
+| Installed as | `reva_auth_hook.py`, dropped in next to the proxy's config file |
+| Hooks registered | `pre_call` (model and A2A calls), `pre_mcp_call` (MCP tools) |
+| Identity source | Configurable: request metadata by default, or the LiteLLM virtual key when set to ignore caller-asserted identity |
+| Verified against | LiteLLM 1.88.0 |
+
+By default, identity is resolved from metadata on the request. Configuring the guardrail to resolve identity from the LiteLLM virtual key instead means a caller cannot assert its own identity to the PDP — that mode is the one to use where the caller should not be trusted. The guardrail also distinguishes a policy denial from a PDP fault: an unreachable PDP or a credentials problem returns a distinct error, never shown to the caller as a deny.
+
+## How It Works
+
+```
+  Caller ──▶  LiteLLM Proxy  ──────────────────▶  Model / MCP server / Agent
+             reva_auth_hook                        (upstream, only on allow)
+                     │
+                     ▼
+     ┌──────────────────────────────┐
+     │   Reva Trust Guardian (PDP)   │
+     │   policies + guardrails       │
+     └──────────────────────────────┘
+```
+
+On every call:
+
+<Steps>
+  <Step title="Classify the call">
+    `pre_call` handles model calls and A2A agent calls. `pre_mcp_call` handles MCP tool calls. Each call is mapped to a Reva action — `invokeModel`, `invokeTool`, or `invokeAgent` — and a resource.
+  </Step>
+  <Step title="Resolve identity">
+    By default, the caller's identity is read from request metadata. The guardrail can instead be configured to read it from the LiteLLM virtual key, ignoring any identity the caller asserts itself.
+  </Step>
+  <Step title="Correlate the conversation">
+    Calls belonging to the same thread are evaluated together, so the PDP sees a multi-turn conversation rather than an isolated request.
+  </Step>
+  <Step title="Evaluate">
+    The guardrail asks the Reva PDP for a decision on the call.
+  </Step>
+  <Step title="Enforce">
+    An allow lets the call through. A deny returns HTTP 403 with the policy's reason. A PDP fault — unreachable, bad credentials, and similar — returns a distinct HTTP 503, and is never presented as a deny. Fail-open or fail-closed behavior on a PDP fault is configurable.
+  </Step>
+</Steps>
+
+Every response carries `X-Reva-Decision` and `X-Reva-Trace-Id` headers, so a call can be traced back to the decision that produced it in the Reva decision log. Chat routes also carry `X-Reva-Thread-Id` when a thread was resolved.

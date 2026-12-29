@@ -1,0 +1,82 @@
+---
+title: "Deploy with CloudFormation"
+description: "Set Up: create the token secret, the execution role, and the function in one stack."
+---
+
+The CloudFormation template creates the token secret, the execution role, and the Lambda function in one stack. Attaching the interceptor to the gateway and updating your agents stay manual afterward — CloudFormation cannot change a gateway it did not create.
+
+Every name and the permissions boundary come from you; the template has no built-in names for the function, roles, or policies.
+
+| The stack creates | Name |
+|:--|:--|
+| Lambda function | `FunctionName` |
+| Its execution role, with the permissions boundary | `ExecutionRoleName` |
+| Managed policy on that role (own logs, read the token secret, decrypt it with your KMS key) | `<PolicyNamePrefix>ACCESS` |
+| Secrets Manager secret for the RTG token, encrypted with your KMS key | `TokenSecretName` |
+| Invoke permission on the gateway's service role | only with `GatewayServiceRoleName` |
+
+**Required parameters** (the stack is rejected without them):
+
+| Parameter | What it is |
+|:--|:--|
+| `FunctionName` | Name of the interceptor function |
+| `ExecutionRoleName` | Name of the execution role the stack creates |
+| `PolicyNamePrefix` | Start of the managed policy names |
+| `PermissionsBoundaryArn` | ARN of the permissions boundary policy, set on every role the stack creates |
+| `TokenSecretName` | Name of the secret to create |
+| `TokenSecretKmsKeyArn` | ARN of your customer-managed KMS key, required when the stack creates the secret |
+
+The permissions boundary must allow what the function uses: `secretsmanager:GetSecretValue`, `kms:Decrypt`, `logs:CreateLogStream`, and `logs:PutLogEvents`. The key policy must let the execution role decrypt. Use `--capabilities CAPABILITY_NAMED_IAM`, since the roles and policies have fixed names.
+
+<Steps>
+  <Step title="Create the stack">
+    Build the zip as described in [Deploy by Hand](/plugins/aws-interceptor/set-up/deploy-by-hand#build-the-zip), then create the stack:
+
+    ```bash
+    aws cloudformation create-stack --stack-name reva-agentcore-interceptor --region <region> \
+      --template-body file://agentcore-gateway-interceptor.json \
+      --capabilities CAPABILITY_NAMED_IAM \
+      --parameters \
+        ParameterKey=FunctionName,ParameterValue=<function name> \
+        ParameterKey=ExecutionRoleName,ParameterValue=<role name> \
+        ParameterKey=PolicyNamePrefix,ParameterValue=<policy name prefix> \
+        ParameterKey=PermissionsBoundaryArn,ParameterValue=<boundary policy arn> \
+        ParameterKey=TokenSecretName,ParameterValue=<secret name> \
+        ParameterKey=TokenSecretKmsKeyArn,ParameterValue=<kms key arn> \
+        ParameterKey=GatewayServiceRoleName,ParameterValue=<gateway service role name>
+    aws cloudformation wait stack-create-complete --stack-name reva-agentcore-interceptor --region <region>
+    ```
+
+    `GatewayServiceRoleName` is optional: the stack attaches the invoke permission to that existing role. Leave it out to add the permission yourself later.
+  </Step>
+  <Step title="Upload the code">
+    ```bash
+    aws lambda update-function-code --function-name <function name> --zip-file fileb://interceptor.zip --region <region>
+    aws lambda wait function-updated --function-name <function name> --region <region>
+    ```
+  </Step>
+  <Step title="Set the real token">
+    The secret is created with a generated value the RTG rejects. Replace it, keeping the field name `RTG_TOKEN` (or whatever you set in `TokenSecretKey`):
+
+    ```bash
+    read -rs RTG_TOKEN && aws secretsmanager put-secret-value --secret-id <secret name> --region <region> \
+      --secret-string "{\"RTG_TOKEN\": \"$RTG_TOKEN\"}" && unset RTG_TOKEN
+    ```
+
+    The function uses the new value within 5 minutes. Until then, calls are denied — keep `FailOpen` at its default `false`.
+  </Step>
+  <Step title="Attach the interceptor">
+    The stack's `InterceptorConfiguration` output is ready to use as the `interceptors.json` of [Attach and Update Agents](/plugins/aws-interceptor/set-up/attach-and-update-agents):
+
+    ```bash
+    aws cloudformation describe-stacks --stack-name reva-agentcore-interceptor --region <region> \
+      --query "Stacks[0].Outputs[?OutputKey=='InterceptorConfiguration'].OutputValue" --output text > interceptors.json
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Role and policy names are global to the account, so a second stack needs a different `FunctionName`, `ExecutionRoleName`, and `PolicyNamePrefix`. The secret is kept when the stack is deleted — to redeploy under the same name, delete the secret first.
+</Note>
+
+Next: [Attach and Update Agents](/plugins/aws-interceptor/set-up/attach-and-update-agents).

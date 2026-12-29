@@ -1,0 +1,40 @@
+---
+title: "Enforcement"
+description: "Configuration Reference: the variables that decide what happens on a refusal or an outage."
+---
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `reva-monitor-mode` | `false` | `true`: a call policy denies goes through and is logged. A call with no decision is still refused unless `reva-fail-open` is on. |
+| `reva-fail-open` | `false` | `true`: a call goes through when Reva cannot decide (unreachable, timeout, `401`, `404`, `408`, `413`, `424`, `425`, `429`, `5xx`, an unreadable answer). |
+| `reva-deny-status` | `403` | Status of a refusal (`100`–`599`). |
+| `reva-deny-message` | `Blocked by Reva` | `message` of a refusal. |
+| `reva-timeout` | `5` | Seconds per call to Reva (`1`–`60`). |
+
+#### reva-monitor-mode
+
+`true` lets a call through even when Reva's decision is deny, and logs it. A call that gets **no** decision at all is still refused unless [`reva-fail-open`](#reva-fail-open) is also on.
+
+```xml
+<set-variable name="reva-monitor-mode" value="true" />
+```
+
+<Note>
+  `reva-monitor-mode` decides what to do with a decision Reva **gave**. `reva-fail-open` decides what to do when Reva could not be **reached**. They are independent.
+</Note>
+
+#### reva-fail-open
+
+`true` lets a call through when Reva cannot be asked or does not answer — unreachable, a timeout, or one of `401`, `404`, `408`, `413`, `424`, `425`, `429`, `5xx`, or an unreadable answer. Defaults to `false`, so an outage refuses calls rather than passing them unevaluated.
+
+#### reva-deny-status
+
+HTTP status returned when a call is refused, from `100` to `599`. Defaults to `403`.
+
+#### reva-deny-message
+
+`message` returned to the caller in a refusal body. Defaults to `Blocked by Reva`. The specific `reason` is returned alongside it.
+
+#### reva-timeout
+
+Seconds allowed per call to Reva, from `1` to `60`. Defaults to `5`.

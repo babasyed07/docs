@@ -27,6 +27,33 @@ Every policy answers four questions, plus runtime context:
   **Schema first.** A condition can only reference attributes that exist in the schema. To test a runtime value (like an MCP tool payload field), add it first — see [Schema & Runtime Attributes](/ai-workload-schema-runtime-attributes).
 </Info>
 
+## A Third Access Type: Ask
+
+Alongside **Permit** and **Forbid**, **Access Type** has a third option: **Ask**. An Ask policy routes the matching request for human approval instead of deciding it outright. Selecting it reveals one additional field, **Ask Obligation** — the reason shown for the human approval it triggers:
+
+<Frame caption="Selecting Ask reveals the Ask Obligation field.">
+  <img src="images/ai-workload-policy-ask-obligation.png" alt="Access Type set to Ask, with an Ask Obligation field reading 'Enter reason for initiating human approval'" />
+</Frame>
+
+In **Code Builder**, an Ask policy is its own Cedar construct rather than a `permit`/`forbid` rule:
+
+<CodeGroup>
+```cedar Ask
+@obligation("<reason>")
+ask( principal, action, resource );
+```
+</CodeGroup>
+
+<Frame caption="An Ask policy in Code Builder.">
+  <img src="images/ai-workload-policy-ask-cedar.png" alt="Code Builder showing an ask() policy with an @obligation annotation" />
+</Frame>
+
+Saved, the policy's **Access** column shows **Ask**, alongside the green **Permit** and red **Forbid** pills.
+
+<Note>
+  Ask is how an agentic policy store hands a decision to a human — the human-in-the-loop (HITL) path. Where the approval itself happens is a store-wide setting, not part of the policy: see [HITL Config](/ai-workload-developer-settings#policy-store).
+</Note>
+
 ## Policy Styles
 
 Agentic forbid policies commonly use three styles. The examples below are the real conditions from the Policy Designer (note the `AgenticAI::` namespace).

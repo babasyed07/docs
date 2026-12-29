@@ -1,0 +1,34 @@
+---
+title: "Identity"
+description: "Configuration Reference: the evaluation contract and where the guardrail resolves caller identity from."
+---
+
+| Field | Type | Default | Purpose |
+|:--|:--|:--|:--|
+| `REVA_SCHEMA_MODE` | string | `vanilla` | Evaluation contract: `vanilla` or `agent_v5` |
+| `REVA_PRINCIPAL_SOURCE` | string | `metadata` | Where identity is resolved from |
+| `REVA_ALLOW_CALLER_BYPASS` | boolean | off | Let a caller skip Reva entirely |
+
+#### REVA_SCHEMA_MODE
+
+Default `vanilla`, the original `CallModel`/`InvokeTool` contract, unchanged. Set to `agent_v5` for the AI Evaluation contract, which adds thread and A2A support.
+
+```bash
+REVA_SCHEMA_MODE=agent_v5
+```
+
+#### REVA_PRINCIPAL_SOURCE
+
+Default `metadata` — identity comes from metadata on the request itself. Set to `key` to resolve user, team, and agent from the LiteLLM virtual key instead, ignoring any identity the caller asserts: `metadata.reva_user_id`, `reva_team`, and `reva_tier` if present, else `user_id` and `team_alias`, plus the key's own `agent_id`. A master key is refused in this mode.
+
+```bash
+REVA_PRINCIPAL_SOURCE=key
+```
+
+<Warning>
+  Use `key` wherever the caller should not be trusted to name its own identity — that's the only mode here a caller cannot talk its way around.
+</Warning>
+
+#### REVA_ALLOW_CALLER_BYPASS
+
+Off by default. Honours `metadata.reva_in_loop=false` to skip Reva entirely for that call. Not a production bypass — leave this off outside controlled testing.

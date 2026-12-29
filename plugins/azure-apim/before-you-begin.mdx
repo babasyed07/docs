@@ -1,0 +1,17 @@
+---
+title: "Before You Begin"
+description: "What you need before installing the Reva AI Runtime Authorization fragments on Azure API Management."
+---
+
+You need:
+
+- **A supported API Management instance**: the classic or v2 tiers (Developer, Basic, Standard, Premium, Basic v2, Standard v2, Premium v2), or the self-hosted gateway. The Consumption tier is not supported (a 16 KiB policy limit, and no MCP or A2A APIs), and neither is the separate Azure AI Gateway resource, which has no XML policies.
+- **The fragment files**, `policy/reva-authorize.xml` and `policy/reva-summarize.xml`, and the Bicep template if you're deploying with it. Contact [info@reva.ai](mailto:info@reva.ai) to obtain them.
+- **A Reva policy store** with the models, MCP servers, and agents you want to govern, and policies that permit the calls you expect.
+- **A Reva auth token**, from the Reva console under Settings.
+- **Outbound HTTPS** from the instance to your Reva host.
+- **Authentication already in place** on every API the fragments cover — `validate-jwt` or `validate-azure-ad-token` ahead of `reva-authorize` in the inbound pipeline. The fragment decodes the caller's JWT but does not verify it.
+
+<Note>
+  The fragments send no policy store field of their own. The auth token decides which policy store a call is evaluated against, so use the token issued by the **policy store you want API Management evaluated against**.
+</Note>

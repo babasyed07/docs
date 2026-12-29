@@ -23,27 +23,64 @@ To push agents, tools, models, and relationships into your **inventory** program
 
 ## Connect Your Agents at Runtime
 
-Each policy store has a **Settings** tab with everything your running code needs.
+Each policy store has a **Settings** tab, split into three sub-tabs: **Policy Store**, **Reva Trust Guardian**, and **Data Fabric** (ingestion — see [Ingest Entities via the API](#ingest-entities-via-the-api) above).
+
+### Policy Store
+
+Basic info (name, portfolio, description, owners/viewers/editors), plus two store-wide settings:
+
+<Frame caption="Settings → Policy Store: Linked Schema Mapping and HITL Config.">
+  <img src="images/ai-workload-settings-policy-store.png" alt="Policy Store settings showing Linked Schema Mapping and HITL Config" />
+</Frame>
+
+- **Linked Schema Mapping.** For each schema linked to this store, choose **All** (every entity type present in any policy store) or **Direct** (one particular policy store).
+- **HITL Config.** How an [`Ask`](/ai-workload-policy-design#a-third-access-type-ask) policy's human-approval step is routed. **Approval Mode** is **Customer Managed** or **Reva Managed**, plus an **Approval Expiry**.
+
+  In **Customer Managed** mode:
+
+  <Steps>
+    <Step title="Request needs human approval">
+      It matches an `Ask` policy, or a HITL-enabled guardrail in this policy store.
+    </Step>
+    <Step title="Reva returns an approval token">
+      Reva doesn't contact an approver itself — the calling application handles approval.
+    </Step>
+    <Step title="Calling application gets approval and retries">
+      It runs its own approval workflow, then retries with the token. Approved: the retry succeeds and the agent continues. Rejected or still pending: the retry is denied.
+    </Step>
+  </Steps>
+
+  <Note>
+    **Reva Managed** is the counterpart mode — Reva itself owns the approval step rather than handing a token back to the calling application. Its own walkthrough isn't documented here yet.
+  </Note>
+
+### Reva Trust Guardian
 
 <Steps>
   <Step title="Get the Policy Store ID">
-    In the store's **Settings → Policy Store Configuration**, copy the **Policy Store ID**. Use it as `POLICYSTORE_ID` in the SDK and as the `policyStoreId` header for the [Evaluation API](/ai-workload-developer-evaluation-api).
+    Copy the **Policy Store ID** from the **Policy Store** sub-tab. Use it as `POLICYSTORE_ID` in the SDK and as the `policyStoreId` header for the [Evaluation API](/ai-workload-developer-evaluation-api).
   </Step>
-  <Step title="Get the Trust Guardian OAuth Token">
-    In **Settings → Connect to Reva Trust Guardian**, copy the **OAuth Token** — the long-lived platform credential sent as the API bearer (and as the SDK's `RTG_AUTH_TOKEN`).
+  <Step title="Get the API Token">
+    Copy the **API Token** — the long-lived platform credential sent as the API bearer (and as the SDK's `RTG_AUTH_TOKEN`).
 
-    <Frame caption="Settings → Connect to Reva Trust Guardian: OAuth token and SDK connect options.">
-      <img src="images/ai-workload-settings-trust-guardian.png" alt="Connect to Reva Trust Guardian panel with OAuth token, Python SDK, and plugins" />
+    <Frame caption="Settings → Reva Trust Guardian: API token, SDK, and plugin connect options.">
+      <img src="images/ai-workload-settings-trust-guardian.png" alt="Reva Trust Guardian settings with API token, SDK cards, and plugin cards" />
     </Frame>
 
     <Warning>
-      The OAuth Token is a secret. Never commit or log it; rotate it with **Regenerate Key** if exposed.
+      The API Token is a secret. Never commit or log it; rotate it with **Regenerate Key** if exposed.
     </Warning>
   </Step>
   <Step title="Choose how to connect">
-    - **Python SDK** — `pip install reva-ai-authz`, then drop in the [`reva_agent.md`](/ai-workload-developer-sdk) guide.
-    - **Evaluation API** — call the Trust Guardian directly. See the [Evaluation API](/ai-workload-developer-evaluation-api).
-    - **Java SDK, Kong AI Gateway policy, Istio plugin** — *coming soon.* See [Native Plugins](/ai-workload-native-plugins).
+    - **API** — call the Trust Guardian directly. See the [Evaluation API](/ai-workload-developer-evaluation-api).
+    - **SDK** — **Python** is available (`pip install reva-ai-authz`, then the [`reva_agent.md`](/ai-workload-developer-sdk) guide). **Java, Go, and Rust** are coming soon.
+    - **Plugin** — connect Reva to a gateway you already run, with no application changes. **AWS Bedrock AgentCore Gateway**, **Kong Gateway**, **LiteLLM Gateway**, and **Microsoft Threat Detection** (Copilot Studio) are available. **Trufoundry Gateway**, **Azure API Gateway**, and **Solo Gateway** are coming soon.
+
+    <Frame caption="Connect Using: API, SDK, and Plugin — the full set of gateway plugins.">
+      <img src="images/ai-workload-settings-trust-guardian-plugins.png" alt="Connect Using panel showing SDK cards and the Plugin grid with available and coming-soon gateways" />
+    </Frame>
+
+    See [Native Plugins](/ai-workload-native-plugins).
   </Step>
 </Steps>
 

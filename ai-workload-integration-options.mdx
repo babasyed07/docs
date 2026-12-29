@@ -11,9 +11,12 @@ Every agent action is authorized by the [Reva Trust Guardian](/ai-workload-secur
 |:---------|:----------|:-------|
 | **Python SDK** | You control the agent's code (LangChain, LangGraph, CrewAI, custom services). | Available |
 | **Evaluation API** | You can add an HTTP/REST step but not embed the SDK (low-code platforms, gateways, other languages). | Available |
+| **Kong AI Gateway policy** | Enforce at Kong AI Gateway, with no app changes. | Available |
+| **AWS Bedrock AgentCore Gateway** | Enforce at an AgentCore Gateway, with a Lambda interceptor. | Available |
+| **LiteLLM Gateway** | Enforce at a LiteLLM proxy, with no app changes. | Available |
+| **Microsoft Copilot Studio (Threat Detection)** | Enforce Copilot Studio tool calls tenant-wide. | Available |
 | **Java SDK** | JVM services that want the same decorator + proxy model. | Coming soon |
-| **Kong AI Gateway policy** | Enforce at Kong AI Gateway, with no app changes. | Coming soon |
-| **Istio plugin** | Enforce in the Istio service mesh, with no app changes. | Coming soon |
+| **Trufoundry Gateway**, **Azure API Gateway**, **Solo Gateway** | Enforce at that gateway, with no app changes. | Coming soon |
 
 ## Python SDK
 
@@ -31,13 +34,26 @@ When you can't embed the SDK, call the Trust Guardian's **Evaluation API** where
   Call the Trust Guardian directly from your enforcement point.
 </Card>
 
-## Gateway & Mesh Plugins
+## Gateway Plugins
 
-To govern traffic at the infrastructure layer instead of in code, Reva is building **Kong** (AI Gateway) and **Istio** (service mesh) plugins, plus a **Java SDK** for JVM services — all coming soon.
+To govern traffic at the infrastructure layer instead of in code, connect Reva to a gateway you already run — no application changes.
 
-<Card title="Native Plugins" icon="puzzle-piece" href="/ai-workload-native-plugins">
-  Kong, Istio, and the Java SDK — coming soon.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Kong AI Gateway Policy" icon="puzzle-piece" href="/plugins/kong-plugin/overview">
+    Authorize every call at Kong AI Gateway.
+  </Card>
+  <Card title="AWS AgentCore Gateway Interceptor" icon="puzzle-piece" href="/plugins/aws-interceptor/overview">
+    A Lambda interceptor for an AgentCore Gateway.
+  </Card>
+  <Card title="LiteLLM Plugin" icon="puzzle-piece" href="/plugins/litellm-plugin/overview">
+    A custom guardrail for a LiteLLM proxy.
+  </Card>
+  <Card title="Copilot Studio Threat Detection" icon="puzzle-piece" href="/plugins/copilot-studio-threat-detection/overview">
+    Register Reva as Copilot Studio's Threat Detection Partner.
+  </Card>
+</CardGroup>
+
+**Trufoundry Gateway**, **Azure API Gateway**, and **Solo Gateway** are coming soon — see [Native Plugins](/ai-workload-native-plugins).
 
 ## Not Sure Which to Use?
 

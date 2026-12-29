@@ -1,0 +1,28 @@
+---
+title: "How a Call Is Classified"
+description: "What it governs: how the interceptor works out what is being called from the shape of the payload."
+---
+
+The interceptor reads the gateway event, works out *what is being called* from the shape of the payload, and asks the RTG about that. Entity types come from the protocol; ids come from the payload.
+
+| Payload | Action | Resource | Prompt sent to the RTG |
+|:--|:--|:--|:--|
+| MCP `tools/call`, `params.name = <target>___<tool>` | `invokeTool` | `Tool` `<target>/<tool>` | the arguments as JSON |
+| A2A `message/send` (JSON-RPC) to `/<target>/invocations` | `invokeAgent` | `Agent` `<target>` | the message's text parts, and its data parts as JSON |
+| A2A HTTP+JSON binding: `POST /<target>/message:send` or `/message:stream` | `invokeAgent` | `Agent` `<target>` | the same |
+| Plain AgentCore Runtime call to `/<target>/invocations` | `invokeAgent` | `Agent` `<target>` | `prompt` / nested `input.prompt` / …, else the body |
+| Gateway inference / OpenAI-compatible `chat/completions` (`model` + `messages`) | `invokeModel` | `Model` `<model>` | last user message |
+| MCP `initialize`, `tools/list`, `ping`, notifications, GET/DELETE | not evaluated | | |
+| Anything else on an HTTP target | not evaluated by default (`REVA_UNCLASSIFIED=deny` refuses it) | | |
+
+LLM hops only appear when the agent's model client itself uses the gateway (for example through an LLM proxy URL on the gateway). Direct OpenAI/Bedrock calls never reach this Lambda.
+
+## Renaming or Excluding a Target
+
+`REVA_TARGETS` is the interceptor's only topology configuration. It can rename a target's entity id, or exclude a target from evaluation entirely:
+
+```bash
+REVA_TARGETS={"ga-tools": {"id": "ga-mcp"}, "public": {"kind": "skip"}}
+```
+
+Use it when a gateway target's name differs from the tool or agent id your policy store knows it by. A tool id that matches no entity is not denied outright: no permit and no forbid match it, so it reads as an allow — which is why aligning the names matters.

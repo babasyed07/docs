@@ -1,0 +1,36 @@
+---
+title: "Identity"
+description: "Configuration Reference: how the interceptor resolves the calling user, the acting agent, and their groups."
+---
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `REVA_USER_JWT_HEADER` | `Authorization` | Request header carrying the user's JWT as `Bearer <token>` |
+| `REVA_USER_CLAIM` | `sub` | JWT claim naming the principal |
+| `REVA_ACTOR_CLAIM` | `act.sub` | JWT claim naming the agent acting for the user |
+| `REVA_ACTOR_CLIENT_CLAIM` | off | JWT claim naming the agent by its OAuth client, when `REVA_ACTOR_CLAIM` has no value |
+| `REVA_GROUPS_CLAIM` | off | List claim mapped to the user's group memberships |
+
+#### REVA_USER_JWT_HEADER
+
+The request header carrying the user's JWT as `Bearer <token>`, matched by name and scheme without regard to case. Change it when `Authorization` holds a gateway key rather than the end-user JWT.
+
+#### REVA_USER_CLAIM
+
+The principal claim read from the JWT. Defaults to `sub`. In `api-token` auth mode, this claim name is always sent to the RTG alongside the user's JWT, so the RTG reads the same claim and stores that user in the transaction token later hops carry.
+
+#### REVA_ACTOR_CLAIM
+
+A dotted JWT claim path naming the agent acting for the user. Defaults to `act.sub` — the current actor of an OAuth token exchange token (RFC 8693). When the user's token names an agent here, the entry call is evaluated as that agent acting for the user. See [Who Is Calling](/plugins/aws-interceptor/who-is-calling).
+
+#### REVA_ACTOR_CLIENT_CLAIM
+
+Off by default. A JWT claim holding the OAuth client — `azp` or `client_id` — used to name the agent when the token has no value at `REVA_ACTOR_CLAIM`, unless it equals the user.
+
+<Warning>
+  Set this only on a gateway whose callers are all agents. A person's own app has an OAuth client too, and every call from it would be taken for an agent's.
+</Warning>
+
+#### REVA_GROUPS_CLAIM
+
+Off by default. A list claim that becomes the user's group memberships, read on the entry hop only.

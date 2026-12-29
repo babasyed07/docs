@@ -1,0 +1,67 @@
+---
+title: "Verify It"
+description: "Confirm the interceptor is deployed and evaluating calls, from a test event through to an end-to-end check."
+---
+
+## A Test Event from the Lambda Console
+
+Lambda → your function → Test tab → create a new event, paste this, and press Test. Use a tool that exists in your policy store (the name is `<gateway target>___<tool>`), and a JWT whose principal claim is a user the RTG knows. The `traceparent` can be any valid value.
+
+```json
+{
+  "interceptorInputVersion": "1.0",
+  "mcp": {
+    "gatewayRequest": {
+      "path": "/mcp",
+      "httpMethod": "POST",
+      "headers": {
+        "Authorization": "Bearer <jwt>",
+        "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+        "X-Reva-Thread-Id": "test-chat-1"
+      },
+      "body": {
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "my-target___my_tool", "arguments": {"q": "hello"}}
+      }
+    }
+  }
+}
+```
+
+To make a throwaway JWT for testing (the interceptor reads the payload and does not verify the signature, because the gateway already has):
+
+```bash
+python3 - <<'EOF'
+import base64, json
+b = lambda d: base64.urlsafe_b64encode(json.dumps(d, separators=(",", ":")).encode()).rstrip(b"=").decode()
+print(f"{b({'alg': 'HS256', 'typ': 'JWT'})}.{b({'sub': 'test-user'})}.e30")
+EOF
+```
+
+- **Allowed:** the response is `{"interceptorOutputVersion": "1.0", "mcp": {"transformedGatewayRequest": {"body": ...}}}`.
+- **Denied:** the response has `transformedGatewayResponse` with `statusCode` `403` and a `data.code` saying why.
+
+A test event is a real call — it goes to the RTG, and the RTG records the hop in its own store.
+
+## End to End
+
+<Steps>
+  <Step title="Make a real call">
+    Ask your agent a question that crosses the gateway.
+  </Step>
+  <Step title="Check CloudWatch Logs">
+    Log group `/aws/lambda/<function name>`. Each evaluated call logs one line like:
+
+    ```
+    {"event":"decision","decision":"permit","outcome":"allow","trace":"...","traceSource":"traceparent","thread":"...",
+     "action":"invokeTool","resource":"my-target/my_tool","subjectType":"derived","subjectSource":"transaction_token", ...}
+    ```
+
+    `decision` is `permit`, `deny`, or one of `permit_conditional`, `monitor_would_deny` (monitor mode: the RTG said no, the call went through), and `permit_fail_open` (the RTG could not be asked and `REVA_FAIL_OPEN=true`). Check that `trace` is the same for every hop of the prompt, `subjectType` is what you expect, and `traceSource` says `traceparent`.
+  </Step>
+  <Step title="Check the RTG's decision log">
+    Hops of one prompt share a `traceparent` / thread id; the RTG attaches earlier hops from its store for that trace.
+  </Step>
+</Steps>
+
+If something is off, see [Troubleshooting](/plugins/aws-interceptor/troubleshooting).

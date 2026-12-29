@@ -1,0 +1,15 @@
+---
+title: "Troubleshooting"
+description: "The fault codes a PDP-side failure returns, and what each one means."
+---
+
+| `fault` value | What it means |
+|:--|:--|
+| `credentials` | The PDP rejected the gateway's own token — for example, a token for the wrong evaluation API version was used. |
+| `unavailable` | The PDP returned a server error, or returned a decision explicitly marked unavailable. |
+| `unreachable` | The PDP could not be reached at all. |
+| `not_configured` | The guardrail is missing required configuration, such as `REVA_PDP_URL` or `REVA_POLICYSTORE_ID`. |
+| `unverified_principal` | The call's identity could not be resolved under the configured `REVA_PRINCIPAL_SOURCE`. |
+| `unsupported_route` | The call came in on a route the guardrail cannot evaluate — for example, a tool call on the streamable `/mcp` route, which carries no user, agent, or thread context. |
+
+A `fault` is always distinct from a policy deny, regardless of which of these caused it.

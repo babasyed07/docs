@@ -1,0 +1,45 @@
+---
+title: "Enforcement"
+description: "Configuration Reference: the environment variables that decide what happens on a refusal or an outage."
+---
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `REVA_FAIL_OPEN` | `false` | Let a call through when the RTG could not be asked |
+| `REVA_MONITOR_MODE` | `false` | Evaluate and log, but never block |
+| `REVA_CONDITIONAL_ALLOW` | `deny` | How to treat a legacy `conditional_allow` guardrail outcome |
+| `REVA_DENY_MESSAGE`, `REVA_DENY_STATUS` | a generic message, `403` | The body and status of a denied call |
+| `REVA_UNCLASSIFIED` | `skip` | Whether unclassified HTTP traffic is refused |
+| `REVA_UNKNOWN_RESOURCE` | `deny` | What to do when no entity id could be worked out |
+
+#### REVA_FAIL_OPEN
+
+Defaults to `false`: the interceptor denies calls when the RTG is unreachable, times out, or returns one of several outage-type statuses. Set it to `true` to let those calls through instead.
+
+<Warning>
+  A genuine policy denial is never let through by `REVA_FAIL_OPEN` — only an outage is. Transient faults are retried once inside the time the Lambda has left before this setting comes into play at all.
+</Warning>
+
+#### REVA_MONITOR_MODE
+
+Defaults to `false`. Set to `true` to evaluate every call and log what the RTG decided, without ever blocking — the natural first step of a rollout.
+
+<Note>
+  `REVA_MONITOR_MODE` decides whether a decision the RTG **gave** is enforced. `REVA_FAIL_OPEN` decides what happens when the RTG could not be **reached** at all. They are independent.
+</Note>
+
+#### REVA_CONDITIONAL_ALLOW
+
+Defaults to `deny`. Governs the legacy guardrail outcome `conditional_allow` with no wait-mode approval token attached — set to `allow` to pass those calls through instead of denying them. A wait-mode ask (an approvable obligation carrying an approval token) is handled separately — see [Decisions](/plugins/aws-interceptor/decisions).
+
+#### REVA_DENY_MESSAGE and REVA_DENY_STATUS
+
+The message and HTTP status (default `403`) a caller receives on a deny. MCP and A2A calls still get a JSON-RPC error whose `data.code` names the reason; a plain Runtime call gets a `permission_denied` error object. The RTG's specific reason is in the Lambda log, never in the response.
+
+#### REVA_UNCLASSIFIED
+
+Defaults to `skip`, so HTTP traffic that is neither an A2A call nor a `/<target>/invocations` call passes through unevaluated. Set to `deny` to refuse it instead.
+
+#### REVA_UNKNOWN_RESOURCE
+
+Defaults to `deny`: a call whose resource id can't be worked out is refused. Set to `unknown` to send placeholder `unknown-*` ids to the RTG instead, which reads as an allow unless a policy specifically matches on it.

@@ -1,0 +1,8 @@
+---
+title: "API Gateway"
+description: "Set Up: routing requests to each Lambda function."
+---
+
+Map routes to the matching Lambda through an HTTP API or REST API. Preserve the `Authorization` and `x-ms-correlation-id` headers, and do not rewrite the paths for `/validate` or `/analyze-tool-execution`.
+
+Add `POST /observability/otel-export` for the Datadog export path. If the dashboard is served from a different origin, configure CORS on the API, and return HTTP 204 for an `OPTIONS` preflight on that route — the Lambda itself implements `OPTIONS`.

@@ -1,0 +1,36 @@
+---
+title: "Payload"
+description: "Configuration Reference: the chat/thread id, the prompt field, unclassified traffic, and conditional allow."
+---
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `reva-session-key` | `X-Reva-Session-Id` | Header, else body field or dotted path (`params.message.contextId`), holding the chat id |
+| `reva-prompt-key` | `content` | Key the prompt is sent under |
+| `reva-endpoint` | backend URL | Endpoint for `Tool` and `Agent` resources |
+| `reva-unclassified` | `skip` | `deny`: refuse a request with a body that is none of the calls in [How a Call Is Classified](/plugins/azure-apim/how-a-call-is-classified) |
+| `reva-conditional-allow` | `false` | `true`: let a guardrail `conditional_allow` through |
+
+#### reva-session-key
+
+Header, else a body field or dotted path, holding the chat or thread id — read and sent to Reva on the first call of a turn only. Later hops carry the transaction token and are joined to the thread through the trace.
+
+```xml
+<set-variable name="reva-session-key" value="params.message.contextId" />
+```
+
+#### reva-prompt-key
+
+Name of the field the prompt text is sent under. Defaults to `content`. Change it only when your Reva policies were authored against a different field name.
+
+#### reva-endpoint
+
+Endpoint used for `Tool` and `Agent` resources, when the API's own service URL is not how Reva knows the server.
+
+#### reva-unclassified
+
+`deny` refuses a request whose body matches none of the calls in [How a Call Is Classified](/plugins/azure-apim/how-a-call-is-classified), instead of passing it through unevaluated. Defaults to `skip`.
+
+#### reva-conditional-allow
+
+`true` lets a call through when a guardrail's outcome is `conditional_allow`, instead of treating it as a deny. Defaults to `false`.
