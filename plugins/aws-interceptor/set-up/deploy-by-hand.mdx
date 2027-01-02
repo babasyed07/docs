@@ -22,7 +22,7 @@ Names used below (change them if you like): role `reva-interceptor-role`, functi
 
     Without `secretsmanager:GetSecretValue` every call is denied with `token_unavailable`. A secret encrypted with your own KMS key also needs `kms:Decrypt` on it.
   </Step>
-  <Step title="Build the zip">
+  <Step title="Build the zip" id="build-the-zip">
     From the root of the interceptor's code (the folder containing `handler.py`):
 
     ```bash

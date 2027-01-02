@@ -33,6 +33,18 @@
     {
       "source": "/plugins/kong-plugin",
       "destination": "/plugins/kong-plugin/overview"
+    },
+    {
+      "source": "/enrich-identity-tokens-with-policy-based-claims",
+      "destination": "/enrich-tokens-with-policy-based-claims"
+    },
+    {
+      "source": "/plugins/litellm-plugin",
+      "destination": "/plugins/litellm-plugin/overview"
+    },
+    {
+      "source": "/plugins/copilot-studio-threat-detection",
+      "destination": "/plugins/copilot-studio-threat-detection/overview"
     }
   ],
   "navigation": {
