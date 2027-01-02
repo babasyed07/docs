@@ -1,0 +1,39 @@
+---
+title: "Apply to Runtime Enforcement"
+description: "How to move a runtime guardrail safely from Monitor to Enforce."
+---
+
+## What It Is
+
+Applying to enforcement means moving a runtime guardrail from Monitor mode, where it only records results, to Enforce mode, where it can deny requests.
+
+## When to Use It
+
+Use it for every new runtime guardrail, and whenever you change a guardrail's conditions.
+
+<Steps>
+  <Step title="Enable the guardrail in Monitor mode">
+    Nothing is blocked yet. The guardrail only records what it would have done.
+  </Step>
+  <Step title="Let real requests run, and check Decision Logs for requests it would have denied">
+    Review the outcomes the guardrail recorded against real traffic.
+  </Step>
+  <Step title="Adjust the conditions until only the right requests would be denied">
+    See [Configure Runtime Conditions](/guardrails/runtime/configure-runtime-conditions).
+  </Step>
+  <Step title="Switch the guardrail to Enforce mode">
+    The guardrail can now deny requests.
+  </Step>
+</Steps>
+
+## Example
+
+The "Customer data risk check" runs in Monitor mode for a week. Decision Logs show it would have denied 12 requests, 3 of them from a trusted support agent. The team raises the deny range for that agent's store, then switches the guardrail to Enforce.
+
+## What You'll See
+
+In Enforce mode, requests that break the guardrail are denied, and Decision Logs name the guardrail that blocked each one.
+
+## Next Steps
+
+- [Decision Logs](/guardrails/runtime/decision-logs)

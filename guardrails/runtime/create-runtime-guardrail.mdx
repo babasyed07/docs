@@ -1,0 +1,39 @@
+---
+title: "Create Runtime Guardrail"
+description: "What to set up for a new guardrail that checks live requests."
+---
+
+## What It Is
+
+A runtime guardrail is created from a guardrail template and applied to one or more policy stores.
+
+## When to Use It
+
+Create one when a request must be checked at the moment it happens: its details, its risk, or a score from another service.
+
+## Before You Begin
+
+- You know which policy stores the guardrail will apply to.
+- If the check uses an outside service, that service is ready to receive requests from Reva.
+
+## What You Set Up
+
+- **Name:** so the team can find the guardrail later.
+- **Kind of check:** inside Reva, or by an outside service.
+- **Where it applies:** standard policy stores, AI policy stores, or both. For AI stores, choose before the agent's call, on the way out, or both.
+- **Conditions:** which values of the request allow, allow with conditions, or deny. See [Configure Runtime Conditions](/guardrails/runtime/configure-runtime-conditions).
+- **Mode:** Enforce or Monitor.
+- **Policy stores:** the stores it applies to.
+- **Enable/Disable:** switch the guardrail on or off without deleting it.
+
+## Example
+
+A guardrail named "Customer data risk check" uses an outside risk-scoring service. It applies to AI policy stores, before the agent's call, and starts in Monitor mode.
+
+## What You'll See
+
+The guardrail starts checking requests to the chosen stores. Its result for each request appears in Decision Logs.
+
+## Next Steps
+
+- [Configure Runtime Conditions](/guardrails/runtime/configure-runtime-conditions)

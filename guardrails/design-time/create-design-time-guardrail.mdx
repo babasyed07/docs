@@ -1,85 +1,61 @@
 ---
-
 title: "Create a Design Time Guardrail"
-description: "Create a design time guardrail, select guardrail rules, and configure remediation guidance for policy authors."
+description: "How to form a guardrail's one rule and apply it to policy stores"
 ---
-Create a Design Time Guardrail when you want Reva to validate policies while they are being written or edited in Policy Designer.
 
-A design time guardrail includes basic information, selected guardrail rules, and remediation guidance.
+A design time guardrail carries one rule, which you form yourself, and applies it to one or more policy stores. Only the policies in those stores are checked.
 
-## Before You Begin  
-Make sure you have:  
-* Access to the Reva Admin Console.
-* Permission to create guardrails.
-* A policy store where the guardrail should apply.
-* At least one predefined or custom design time guardrail rule.
+## When to Use It
 
-## Step 1: Open Guardrails  
-1. Open the Reva Admin Console.
-2. Go to **Guardrails**.
-3. Click **Create**.
-4. Select **Design** as the guardrail type.
+Create a guardrail when one standard must apply to a policy store, for example every production store. For several standards, create one guardrail for each.
 
-## Step 2: Add Basic Information  
-In the **Basic Information** tab, configure the guardrail details.  
-| Field | Description |
-|---|---|
-| **Guardrail Name** | Enter a clear name for the guardrail. Example: `Duplicate Policy Detection`. |
-| **Description** | Explain what the guardrail detects and why it is needed. |
-| **Mode** | Select `Enforce` to block publishing when a violation is found. Select `Monitor` to allow publishing while reporting the violation. |
-| **Priority** | Select the priority level for the guardrail. Example: `High`. |
-| **Tags** | Add tags such as compliance, control family, or internal standard. |
-| **Owner(s)** | Select the guardrail owner. |
-| **Policy Store** | Select the policy store where the guardrail applies. |
+## Before You Begin
 
+- You know the one standard the guardrail will check.
+- You know which policy stores must follow it.
+- You have a rule ready — see [Create Design Time Guardrail Rules](/guardrails/design-time/configure-guardrail-rules).
 
-Example description:  
-```text
-Detect duplicate policies by evaluating whether two or more policies have the same Principal, Action, Resource, and Condition combination.
-```
+## Steps
 
-## Step 3: Select Guardrail Rules  
-Open the **Guardrail Rules** tab.  
-1. Search for the rule you want to use.
-2. Select one or more guardrail rules.
-3. Review the rule descriptions before saving.
+<Steps>
+  <Step title="Add basic information">
+    | Field | Description |
+    |---|---|
+    | **Name** | A clear name for the guardrail. |
+    | **Description** | What the guardrail detects and why it's needed. |
+    | **Tags** | Optional — the compliance standards or internal policies this guardrail supports. |
+    | **Priority** | Critical, High, or Medium. |
+    | **Owner** | Optional — who looks after the guardrail. |
+    | **Mode** | Enforce blocks activation when the rule is broken; Monitor only shows a warning. |
+  </Step>
+  <Step title="Choose the rule">
+    Start from a built-in template and change what you need, or write one from scratch — see [Create Design Time Guardrail Rules](/guardrails/design-time/configure-guardrail-rules). Changing a built-in template makes a copy for this guardrail only; the template itself stays as it was.
+  </Step>
+  <Step title="Add how to fix it">
+    Enter the remediation guidance a policy author should see and follow when the rule is broken.
+  </Step>
+  <Step title="Choose policy stores">
+    Select the policy stores the guardrail applies to.
+  </Step>
+  <Step title="Save">
+    The guardrail is enabled by default. Use Enable/Disable to switch it on or off without deleting it.
+  </Step>
+</Steps>
 
-For duplicate policy detection, select rules such as:  
-* **Redundant policies with shared Principal-Resource**
-* **Prevent Duplicate Policy with same PARC**
+## Example
 
-## Step 4: Add Remediation and Approval Guidance  
-Open the **Remediation & Approval** tab.
+A guardrail named "No wildcard delete," priority Critical, in Enforce mode. Its rule says no policy may let every user delete every resource, and it applies to the Payments and HR policy stores.
 
-In the **Error Message** field, enter the message that policy authors should see when the guardrail is violated.
+## What You'll See
 
-Example:
+The policies in the chosen stores are checked against the guardrail's rule. Findings appear in Policy Designer. In Enforce mode, a draft with a violation cannot be activated.
 
-```text
-Duplicate policy detected. A policy already exists with the same principal, action, resource, and condition. Remove or consolidate the duplicate policy before publishing.
-```
+<Tip>
+  Start in Monitor mode to see which policies would fail without blocking authors. Switch to Enforce when the findings look right.
+</Tip>
 
-Enable **Add Remediation Methods** to give policy authors clear steps to fix the issue.
+## Next Steps
 
-Example remediation method:
-
-```text
-Remove or Consolidate Duplicate Policy
-
-1. Review the existing policy with the same Principal, Action, Resource, and Condition.
-2. Remove the duplicate policy if it is unnecessary.
-3. Merge actions or conditions into one policy if both policies are required.
-4. Save and publish the corrected policy.
-```
-
-## Step 5: Save the Guardrail
-
-Click **Save Changes**.
-
-After saving, the guardrail appears on the Guardrails page. You can view it in card view or table view. Use the **Type** filter and select **Design** to show only design time guardrails.
-
-## What Happens Next
-
-When a policy author creates or edits a policy in Policy Designer, Reva evaluates the policy against the selected design time guardrail rules.
-
-If a violation is found, Reva shows the configured error message and remediation guidance. The author can then update the policy before activation.
+<Card title="Review Findings in Policy Designer" icon="magnifying-glass" href="/guardrails/design-time/review-findings-policy-designer">
+  Read a finding and fix the policy.
+</Card>

@@ -1,0 +1,36 @@
+---
+title: "Configure Runtime Conditions"
+description: "How values on a live request lead to allow, allow with conditions, or deny."
+---
+
+## What It Is
+
+A condition decides which values of a request lead to allow, allow with conditions, or deny.
+
+## How a Condition Works
+
+- Each condition reads one value: from the request, from the data Reva holds about the user or resource, or a score returned by an outside service.
+- You choose which values deny, which allow with conditions, and which allow.
+- For a number, such as a score, you set a range for each outcome.
+
+## When to Use It
+
+Set conditions when you create a runtime guardrail, and change them as you learn from Decision Logs.
+
+## Example
+
+A risk score runs from 0 to 100:
+
+| Score | Outcome |
+|:--|:--|
+| 0 to 60 | Allow |
+| 61 to 80 | Allow with conditions |
+| 81 to 100 | Deny |
+
+## What You'll See
+
+Decision Logs show the value each condition read and the outcome it led to.
+
+## Next Steps
+
+- [Apply to Runtime Enforcement](/guardrails/runtime/apply-to-runtime-enforcement)

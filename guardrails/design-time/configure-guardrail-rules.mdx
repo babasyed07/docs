@@ -1,55 +1,49 @@
 ---
 title: "Create Design Time Guardrail Rules"
-description: "Use predefined rules or create custom rules to evaluate policies during design time."
+description: "How to write a rule of your own"
 ---
 
-Design Time Guardrail Rules define what Reva checks when a policy is created or edited in Policy Designer. A guardrail can include one or more rules.
+A rule is one check that a policy must pass, such as "no policy may let every user delete every resource." Each design time guardrail carries one rule. You can start from a built-in template provided by Reva, or write a custom rule for your own standards.
 
-Reva supports two ways to configure design time guardrail rules:
+## When to Use It
 
-1. Use predefined rules from the **Guardrail Rules** tab.
-2. Create custom rules from the **Guardrail Rules** tab in Reva.
+Write a custom rule when the built-in rules do not cover a standard your team must follow.
 
-## Predefined Design Time Rules
+## Before You Begin
 
-When creating a design time guardrail, open the **Guardrail Rules** tab and select the rules that should apply.
+Agree what the rule should check with your team.
 
-Common predefined rules include:  
-| Rule | Description |
+## Built-in Rule Templates
+
+Reva provides a set of predefined rules you can use as-is:
+
+| Rule | What it checks |
 |---|---|
 | **Redundant policies with shared Principal-Resource** | Prevents duplicate policies for the same principal-resource pair. |
-| **Prevent Duplicate Policy with same PARC** | Ensures that no two policies use the same Principal-Action-Resource-Condition combination. |
-| **Prevent Overly Permissive Policies** | Blocks creation of policies with broad actions such as `All`. |
-| **Enforce Mandatory Policy Conditions** | Blocks policy creation or modification unless the policy includes at least one condition. |
-| **Prevent Conflicting Policy Effects** | Blocks policies that create permit and deny conflicts for the same principal-action-resource combination. |
-| **Use specific resources instead of wildcard** `*` | Detects wildcard resource usage without strict conditions. |
+| **Prevent Duplicate Policy with same PARC** | No two policies use the same Principal-Action-Resource-Condition combination. |
+| **Prevent Overly Permissive Policies** | Blocks policies with broad actions such as `All`. |
+| **Enforce Mandatory Policy Conditions** | Blocks a policy unless it includes at least one condition. |
+| **Prevent Conflicting Policy Effects** | Blocks policies that create permit/deny conflicts for the same principal-action-resource combination. |
+| **Use specific resources instead of wildcard `*`** | Detects wildcard resource usage without a strict condition. |
 
-## Create a Custom Rule
+A guardrail uses one of these, or a rule you write yourself — not several at once.
 
-Create custom design time guardrail rules from the **Guardrail Rules** tab in Reva. The underlying guardrail service endpoints are internal and are not supported customer APIs.
+## What You Set Up
 
-## Rule Fields
-| Field | Required | Description |
-|---|---|---|
-| **name** | Yes | Name of the custom guardrail rule. |
-| **description** | Yes | Explains what the rule detects and why it matters. |
-| **regoPolicy** | Yes | Rego policy logic used to evaluate the policy input. |
-| **configJson** | No | Optional configuration object for the rule. Use `{}` when no configuration is required. |
-| **type** | Yes | Use **DESIGN_TIME** for design time guardrail rules. |
+- **Name and description:** what the rule checks, in words a policy author will understand.
+- **The check itself:** the condition a policy must meet.
 
-## Example Rule: Missing Policy Condition Detection
+## Example
 
-This rule detects permit policies that do not include conditions.
+- **Name:** No wildcard delete
+- **Description:** A policy must not let every user delete every resource.
 
-```rego
-some i
-policy := input.entries[i]
-policy.type == "permit"
-not policy.conditions
-```
+## What You'll See
 
-Use this rule when your organization requires every permit policy to include a condition, such as role, time, location, risk level, or resource scope.
+When you save the rule, Reva checks it straight away across your policy stores. Any policy that breaks it shows a finding in Policy Designer.
 
-## After Creating a Rule
+## Next Steps
 
-After the rule is created, it becomes available for selection in the **Guardrail Rules** tab when creating or editing a design time guardrail.
+<Card title="Create a Design Time Guardrail" icon="shield-halved" href="/guardrails/design-time/create-design-time-guardrail">
+  Apply the rule to policy stores.
+</Card>

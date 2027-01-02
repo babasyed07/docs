@@ -1,57 +1,55 @@
 ---
 title: "Overview"
-description: "Use design time guardrails to validate policies during authoring and prevent unsafe policy logic before activation."
+description: "When the check runs, violations vs warnings"
 ---
-Design Time Guardrails help policy authors detect unsafe, incomplete, or duplicate policy logic before a policy is activated. These guardrails run during policy design and review, so issues can be fixed before they affect production access.  
-Design time guardrails are used in **Policy Designer** while users create or edit authorization policies. When a policy violates a configured guardrail rule, Reva shows a finding with the configured error message and remediation guidance.  
 
-## What Design Time Guardrails Do
-Design Time Guardrails validate policy quality before the policy is published. They help teams enforce policy standards, reduce excessive access, and avoid duplicate or conflicting policy definitions.
+A design time guardrail carries one rule and checks the policies in a policy store against it, before those policies go live. It helps authors find policies that are too broad, miss a condition, or break the team's standards.
 
-Use design time guardrails to detect:
-* Duplicate policies.
-* Missing policy conditions.
-* Overly permissive access.
-* Conflicting permit and deny effects.
-* Wildcard resources or broad actions.
-* Policies that do not follow internal security standards.
+## When the Check Runs
 
-## Where to Access Design Time Guardrails  
-To access Design Time Guardrails:
-1. Open the Reva Admin Console.
-2. Go to **Guardrails** from the left navigation.
-3. Use the **Type** filter and select **Design**.
-4. View existing design time guardrails.
-5. Click **Create** to create a new guardrail.
+<Steps>
+  <Step title="Policies are built in Policy Designer">
+    Once every policy in the draft is valid.
+  </Step>
+  <Step title="The schema changes">
+    An entity type is added or removed, the schema is updated, or entity data is uploaded.
+  </Step>
+  <Step title="A rule is saved">
+    The rule is checked again across your policy stores.
+  </Step>
+  <Step title="A draft is activated">
+    Old findings are cleared and the draft is checked again.
+  </Step>
+</Steps>
 
-## Design Time Guardrail List   
-The Guardrails page shows all configured guardrails. You can search, filter, and switch between card view and table view.  
-| Field | Description |
-|---|---|
-| **Name** | Name of the guardrail. |
-| **Description** | Short summary of what the guardrail checks. |
-| **Applications** | Applications or policy stores where the guardrail applies. |
-| **Type** | Guardrail type. For design time guardrails, the value is `Design`. |
-| **Status** | Shows whether the guardrail is active. |
-| **Priority** | Severity or importance of the guardrail. |
-| **ctions** | Edit, duplicate, or delete the guardrail. |  
+## Violations and Warnings
 
-## Design Time Guardrail Workflow  
-A design time guardrail follows this workflow:  
-1. Create or select guardrail rules.
-2. Create the design time guardrail.
-3. Select the policy store where the guardrail applies.
-4. Configure the enforcement mode and priority.
-5. Add remediation guidance.
-6. Save the guardrail.
-7. Review findings in Policy Designer while writing or editing policies.
+- In **Enforce** mode, a problem is a **violation**. A draft with a violation cannot be activated.
+- In **Monitor** mode, a problem is a **warning**. The author sees it, and activation goes ahead.
 
-## Example  
-A **Duplicate Policy Detection** guardrail can check whether two or more policies use the same Principal, Action, Resource, and Condition combination.  
+## What a Finding Tells You
 
-If a duplicate policy is detected, Reva can show an error message such as:  
-```text
-Duplicate policy detected. A policy already exists with the same principal, action, resource, and condition. Remove or consolidate the duplicate policy before publishing.
-```
+- **What is wrong** — the rule's name and description.
+- **How serious it is** — Critical, High, or Medium.
+- **How to fix it.**
+- **Which standards it relates to** — where the rule lists them.
+- **Whether the rule is built-in** (provided by Reva) **or custom** (written by your team).
 
-The policy author can then review the duplicate policy and fix the issue before activation.  
+## Example
+
+A guardrail in Enforce mode carries the rule "No policy may let every user delete every resource." An author writes such a policy. When the policies are built, Policy Designer shows a Critical violation, and the draft cannot be activated until the policy is narrowed.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Create Design Time Guardrail Rules" icon="list-check" href="/guardrails/design-time/configure-guardrail-rules">
+    Write the rule a guardrail will check.
+  </Card>
+  <Card title="Create a Design Time Guardrail" icon="shield-halved" href="/guardrails/design-time/create-design-time-guardrail">
+    Form a guardrail's rule and apply it to policy stores.
+  </Card>
+</CardGroup>
+
+<Card title="Review Findings in Policy Designer" icon="magnifying-glass" href="/guardrails/design-time/review-findings-policy-designer">
+  Read a finding and fix the policy.
+</Card>

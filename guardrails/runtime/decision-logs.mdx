@@ -1,0 +1,25 @@
+---
+title: "Decision Logs"
+description: "What each Decision Logs entry shows for the runtime guardrails that took part in it."
+---
+
+## What It Is
+
+Decision Logs record every access decision, together with the runtime guardrails that took part in it.
+
+## What Each Entry Shows
+
+- Whether the request was allowed, allowed with conditions, or blocked.
+- Which guardrail blocked it, if one did.
+- Every guardrail that ran, in order, with its result and reason.
+- The score, when an outside service returned one.
+- Guardrails that are disabled, marked as disabled.
+- Results from guardrails in Monitor mode, added after the request finished.
+
+## Example
+
+A support lead asks why an agent could not open a customer file. The Decision Logs entry shows the request was blocked by "Customer data risk check", with a score of 87.
+
+## Next Steps
+
+- [Decision Logs](/decision-logs), for searching and filtering all access decisions.

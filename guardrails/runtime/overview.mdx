@@ -1,0 +1,43 @@
+---
+title: "Overview"
+description: "What a runtime guardrail checks on a live request, and the outcomes it can produce."
+---
+
+## What It Is
+
+A runtime guardrail checks each live access request as it happens. It can deny a request that breaks its rule, even when the policy alone would allow it.
+
+## When the Check Runs
+
+- On every authorization request to a policy store the guardrail applies to.
+- A guardrail can apply to standard policy stores, AI policy stores, or both.
+- In an AI policy store, it can run before the agent's call, on the way out, or at both points.
+
+## Two Kinds of Check
+
+| Kind | What Happens |
+|:--|:--|
+| Checked inside Reva | The rule is checked against the request's details and the data Reva holds about the user and resource. |
+| Checked by an outside service | Reva sends the request to a service your team connects. The service answers allow or deny, or returns a score that Reva compares with the limits you set. |
+
+## Enforce and Monitor
+
+- **Enforce:** the guardrail can deny the request. It is checked before the answer is sent back.
+- **Monitor:** the guardrail never denies. It is checked after the answer is sent, and the result is only recorded.
+
+## Possible Outcomes
+
+- **Allowed:** no guardrail in Enforce mode denied the request.
+- **Allowed with conditions:** a guardrail allowed the request on conditions.
+- **Denied:** a guardrail in Enforce mode denied the request.
+
+Every outcome is recorded in [Decision Logs](/guardrails/runtime/decision-logs).
+
+## Example
+
+An AI agent asks to read a customer file. A runtime guardrail sends the request to a risk-scoring service, which returns a high score. The guardrail is in Enforce mode, so the request is denied, and Decision Logs show the score and the guardrail that blocked it.
+
+## Next Steps
+
+- [Create Runtime Guardrail](/guardrails/runtime/create-runtime-guardrail)
+- [Configure Runtime Conditions](/guardrails/runtime/configure-runtime-conditions)

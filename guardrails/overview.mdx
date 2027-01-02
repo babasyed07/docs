@@ -1,53 +1,47 @@
 ---
 title: "Overview"
-description: "Use Reva Guardrails to detect, prevent, and monitor unsafe authorization patterns during policy design and runtime enforcement."
+description: "What guardrails are, which type to use, and the difference between Enforce and Monitor."
 ---
-Reva Guardrails help teams build safer authorization systems by detecting risky access patterns before they become production issues. Guardrails provide an additional control layer across policy authoring, review, activation, and runtime authorization decisions.  
-Reva supports two guardrail types:  
-1. **Design Time Guardrail**
-2. **Runtime Guardrail**  
 
-Each guardrail type serves a different purpose and is managed separately.  
+Guardrails are safety checks on your authorization policies. A **design time guardrail** checks a policy before it goes live. A **runtime guardrail** checks each live access request.
 
-## Design Time Guardrail  
-Design Time Guardrails evaluate policies while they are being written, reviewed, or activated. They help policy authors detect unsafe, incomplete, or non-compliant policy logic before the policy is published.  
+## When to Use It
 
-Use Design Time Guardrails to identify issues such as broad access, missing conditions, conflicting permissions, or policy patterns that do not follow security and compliance standards.  
+| | Design time guardrail | Runtime guardrail |
+|---|---|---|
+| **When it checks** | When policies are built, when the schema changes, when a rule is saved, and when a draft is activated | On every live access request |
+| **What it checks** | The policies in a policy store | The request: who is asking, for what, and its details |
+| **What it can stop** | Activation of a draft that breaks a rule | A request that breaks a rule |
+| **Where you see results** | Policy Designer | Decision Logs |
 
-Design Time Guardrail findings are reviewed in **Policy Designer** while writing or editing a policy.  
+Use a design time guardrail to stop unsafe policies from being published. Use a runtime guardrail to stop risky requests that a policy alone would allow. Many teams use both.
 
-## Runtime Guardrail  
-Runtime Guardrails evaluate live authorization requests during enforcement. They use runtime context, identity signals, resource attributes, request attributes, and risk indicators to prevent unsafe access decisions.  
+## Enforce and Monitor
 
-Use Runtime Guardrails to block or control access when the request context changes, such as high-risk activity, suspicious behavior, elevated transaction value, or policy conditions that require real-time evaluation.  
+Every guardrail runs in one of two modes:
 
-Runtime Guardrail outcomes are visible in **Decision Logs**.
+- **Enforce:** a problem is blocked. At design time, the draft cannot be activated. At runtime, the request is denied.
+- **Monitor:** a problem is only reported. Nothing is blocked, so you can see the effect before you enforce.
 
-## Guardrail types  
-| Guardrail Type        | When It Runs                                   | Primary Purpose                           | Reviewed In     |
-| --------------------- | ---------------------------------------------- | ----------------------------------------- | --------------- |
-| Design Time Guardrail | During policy authoring, review, or activation | Detect unsafe policy logic before publish | Policy Designer |
-| Runtime Guardrail     | During live authorization enforcement          | Prevent risky access decisions at runtime | Decision Logs   |  
+Each guardrail also has an Enable/Disable toggle. A disabled guardrail is not checked.
 
-## Why Guardrails Matter  
-Authorization policies can become risky when they are too broad, missing required conditions, or do not reflect current business context. Guardrails help reduce these risks by giving security and product teams a way to enforce policy quality and runtime safety.  
+## Example
 
-With Reva Guardrails, teams can:  
-* Detect policy issues before activation.
-* Reduce excessive permissions.
-* Enforce least privilege during policy design.
-* Prevent high-risk access at runtime.
-* Review findings and decision outcomes with audit context.
-* Improve policy governance across applications and environments.
+Your team agrees that no policy may give everyone delete access. A design time guardrail in Enforce mode flags any policy that does, and the draft cannot be activated until it is fixed.
 
-## Guardrail Documentation
+A payments team wants large approvals checked when they happen. A runtime guardrail in Enforce mode denies any approval request above the agreed amount.
+
+## Next Steps
 
 <CardGroup cols={2}>
-  <Card title="Design Time Guardrail" icon="pen-to-square" href="/guardrails/design-time">
-    Learn how to create and apply guardrails that evaluate policies during authoring and review.
+  <Card title="Design Time Guardrail" icon="pen-to-square" href="/guardrails/design-time/overview">
+    Check policies before they go live.
   </Card>
-
-  <Card title="Runtime Guardrail" icon="shield-halved" href="/guardrails/runtime">
-    Learn how to create and apply guardrails that evaluate live authorization requests.
+  <Card title="Runtime Guardrail" icon="shield-halved" href="/guardrails/runtime/overview">
+    Check live requests.
   </Card>
 </CardGroup>
+
+<Card title="Decision Logs" icon="list-check" href="/guardrails/runtime/decision-logs">
+  See which requests were allowed or blocked, and why.
+</Card>
